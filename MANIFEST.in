@@ -1,0 +1,11 @@
+include LICENSE CONTRIBUTING.md README.ko.md README.en.md README.md SECURITY.md CHANGELOG.md THIRD_PARTY.md uv.lock
+recursive-include src/blender_studio_mcp *.py
+recursive-include tests *.py
+recursive-include examples *.py
+recursive-include benchmarks *.py *.md *.html *.cs
+recursive-include scripts *.py
+recursive-include docs *.md *.png *.json
+global-exclude *.blend *.blend1 *.glb *.fbx *.mcpb *.pyc .DS_Store *.local.toml .env
+prune benchmark-runs
+prune dist
+prune build

@@ -1,0 +1,283 @@
+{
+  "fix": {
+    "checkpoint": {
+      "pid": 68695,
+      "scene": 158,
+      "positions": [
+        {
+          "name": "Clay",
+          "uid": 184,
+          "location": [
+            0.33000001311302185,
+            -0.15000000596046448,
+            0.8100000023841858
+          ],
+          "expected": [
+            0.6260004639625549,
+            -0.15000000596046448,
+            0.46000000834465027
+          ]
+        }
+      ]
+    },
+    "before": {
+      "ground": {
+        "object": "Clay",
+        "gap": 0.3499999940395355,
+        "state": "floating"
+      },
+      "pairs": [
+        {
+          "objects": [
+            "Clay",
+            "Jade"
+          ],
+          "bounds_overlap": [
+            0.29500046372413635,
+            0.7700006365776062,
+            0.8700000047683716
+          ],
+          "state": "penetrating",
+          "evidence": "shared_interior"
+        }
+      ],
+      "issues": 2
+    },
+    "after": {
+      "ground": {
+        "object": "Clay",
+        "gap": 0.0,
+        "state": "grounded"
+      },
+      "pairs": [
+        {
+          "objects": [
+            "Clay",
+            "Jade"
+          ],
+          "bounds_overlap": [
+            -0.0009999871253967285,
+            0.7700006365776062,
+            0.9200000166893005
+          ],
+          "state": "separate"
+        }
+      ],
+      "issues": 0
+    },
+    "steps": 2,
+    "delta": [
+      0.2960004508495331,
+      0.0,
+      -0.3499999940395355
+    ],
+    "applied": true,
+    "status": "applied",
+    "mode": "comparison",
+    "labels": [
+      "BEFORE",
+      "AFTER"
+    ],
+    "columns": 2,
+    "image_size": [
+      664,
+      370
+    ]
+  },
+  "restored": {
+    "ground": [
+      {
+        "object": "Clay",
+        "gap": 0.3499999940395355,
+        "state": "floating"
+      },
+      {
+        "object": "Jade",
+        "gap": 0.0,
+        "state": "grounded"
+      }
+    ],
+    "pairs": [
+      {
+        "objects": [
+          "Clay",
+          "Jade"
+        ],
+        "bounds_overlap": [
+          0.29500046372413635,
+          0.7700006365776062,
+          0.8700000047683716
+        ],
+        "state": "penetrating",
+        "evidence": "shared_interior"
+      }
+    ],
+    "floor": 0.0,
+    "tolerance": 0.001,
+    "penetrations": 1
+  },
+  "verified": {
+    "ground": [
+      {
+        "object": "Clay",
+        "gap": 0.0,
+        "state": "grounded"
+      },
+      {
+        "object": "Jade",
+        "gap": 0.0,
+        "state": "grounded"
+      }
+    ],
+    "pairs": [
+      {
+        "objects": [
+          "Clay",
+          "Jade"
+        ],
+        "bounds_overlap": [
+          -0.0009999871253967285,
+          0.7700006365776062,
+          0.9200000166893005
+        ],
+        "state": "separate"
+      }
+    ],
+    "floor": 0.0,
+    "tolerance": 0.001,
+    "penetrations": 0
+  },
+  "positions": {
+    "mode": "comparison",
+    "labels": [
+      "BEFORE",
+      "AFTER"
+    ],
+    "columns": 2,
+    "deltas": {
+      "Clay": [
+        -0.0,
+        -0.0,
+        -0.3499999940395355
+      ],
+      "Jade": [
+        -0.2200000286102295,
+        -0.0,
+        -0.0
+      ]
+    },
+    "image_size": [
+      664,
+      370
+    ]
+  },
+  "cases": {
+    "motion": {
+      "samples": [
+        {
+          "frame": 1,
+          "issues": [],
+          "foot_gap": 0.0,
+          "slip": 0.0,
+          "hand_gap": 0.0,
+          "angle_deg": 90.00000250447816
+        },
+        {
+          "frame": 5,
+          "issues": [
+            "foot_sliding",
+            "hand_gap"
+          ],
+          "foot_gap": 0.0,
+          "slip": 0.05999999948466817,
+          "hand_gap": 0.1499999761581421,
+          "angle_deg": 90.00000250447816
+        },
+        {
+          "frame": 9,
+          "issues": [
+            "hand_inside"
+          ],
+          "foot_gap": 0.10000000149011612,
+          "slip": 0.0,
+          "hand_gap": -0.09999999403953552,
+          "angle_deg": 90.00000250447816
+        },
+        {
+          "frame": 13,
+          "issues": [],
+          "foot_gap": 0.0,
+          "slip": 0.0,
+          "hand_gap": 0.0,
+          "angle_deg": 90.00000250447816
+        },
+        {
+          "frame": 17,
+          "issues": [
+            "foot_below"
+          ],
+          "foot_gap": -0.03999999910593033,
+          "slip": 0.0,
+          "hand_gap": 0.0,
+          "angle_deg": 90.00000250447816
+        }
+      ],
+      "flagged_frames": [
+        5,
+        9,
+        17
+      ]
+    },
+    "failed": "rolled_back",
+    "proposal": "proposed",
+    "correction": [
+      0.20099973678588867,
+      0.0,
+      -0.19999998807907104
+    ]
+  },
+  "cli": {
+    "mode": "views",
+    "labels": [
+      "FRONT",
+      "TOP"
+    ],
+    "columns": 2,
+    "image_size": [
+      436,
+      178
+    ]
+  },
+  "frames": {
+    "mode": "frames",
+    "labels": [
+      "F 0001  /  FRONT",
+      "F 0004  /  FRONT",
+      "F 0007  /  FRONT",
+      "F 0011  /  FRONT",
+      "F 0014  /  FRONT",
+      "F 0017  /  FRONT"
+    ],
+    "columns": 3,
+    "image_size": [
+      800,
+      604
+    ]
+  },
+  "views": {
+    "mode": "views",
+    "labels": [
+      "FRONT",
+      "BACK",
+      "LEFT",
+      "RIGHT",
+      "TOP",
+      "PERSPECTIVE"
+    ],
+    "columns": 3,
+    "image_size": [
+      800,
+      604
+    ]
+  }
+}

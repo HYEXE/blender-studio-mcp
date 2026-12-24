@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.egg-info/
+.ruff_cache/
+build/
+dist/
+*.blend*
+.DS_Store
+
+# Benchmarks and private Blender assets stay outside distribution artifacts.
+benchmark-runs/
+*.glb
+*.fbx
+*.mcpb
+*.local.toml
+*.jsonl
+*.local.json
+output/playwright/
+
+# Per-session local recovery records
+session-*/restore-*.json
+
+# Local client settings and authentication
+.env
+.env.*
+!.env.example

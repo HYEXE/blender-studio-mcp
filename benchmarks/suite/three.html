@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Multi-domain playback check</title><link rel="icon" href="data:,">
+<style>body{font:15px system-ui;background:#142027;color:white;margin:24px}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}img{width:100%}figure{margin:0}pre{white-space:pre-wrap}</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<h1>GLB playback · Three.js</h1><main id="demo"></main><pre id="out" role="status">Loading</pre>
+<script type="module">
+import * as T from "three";
+import {GLTFLoader} from "./loaders/GLTFLoader.js";
+const results=[], out=document.querySelector("#out");
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(640,360);
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+const container=document.querySelector("#demo");
+const cases=new URLSearchParams(location.search).get("cases").split(",");
+async function sample(name){
+  if(!/^(architecture|character|environment|product)-(Lab|RC1|RC2)-[123]$/.test(name))throw Error("Bad ID");
+  const {keys,points:expected}=await(await fetch(name+".json")).json();
+  if(![48,96].includes(expected.length))throw Error("Missing reference frames");
+  const gltf=await new GLTFLoader().loadAsync(name+".glb");
+  const actor=gltf.scene,props=keys.map(k=>actor.getObjectByName(k));
+  const clips=gltf.animations;
+  if(props.some(o=>!o)||!clips.length)throw Error("Absent prop or clip");
+  const scene=new T.Scene();
+  actor.traverse(node=>{if(node.isLight)node.visible=false});
+  scene.background=new T.Color(0x82929b);
+  scene.add(actor,new T.HemisphereLight(0xfff6e7,0xe8f2ff,1.65));
+  const light=new T.DirectionalLight(0xffffff,1.5);light.position.set(2,4,4);scene.add(light);
+  const camera=new T.PerspectiveCamera(38,16/9,.01,1000);
+  const position=new T.Vector3();
+  function run(list){
+    const mixer=new T.AnimationMixer(actor);
+    for(const clip of list){
+      const a=mixer.clipAction(clip);
+      a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.play();
+    }
+    const t0=Math.min(...list.flatMap(c=>c.tracks.map(tr=>tr.times[0])));
+    let worst=0,draws=0;
+    for(let i=0;i<expected.length;i++){
+      mixer.setTime(t0+i/24);actor.updateMatrixWorld(true);
+      for (let j=0;j<props.length;j++){const [x,y,z]=expected[i][j];
+      const err=props[j].getWorldPosition(position).distanceTo(new T.Vector3(x,z,-y));
+      worst=Math.max(worst,err);}
+      if([0,Math.floor(expected.length/2),expected.length-1].includes(i)){
+        const box=new T.Box3();
+        for(const key of [...keys,"Robot_A","Robot_B","Slab","Roof","Base","LampBar","Bridge","River","Boat"]){
+          const root=actor.getObjectByName(key);
+          if(root)box.expandByObject(root);
+        }
+        const c=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
+        const distance=Math.max(size.y,size.x*9/16,size.z*.63,.85)*1.32/(2*Math.tan(19*Math.PI/180))+size.z/2;
+        camera.position.copy(c).add(new T.Vector3(distance*.2,distance*(name.startsWith("environment")?.78:.23),distance));
+        camera.lookAt(c);
+        renderer.render(scene,camera);
+        if(renderer.info.render.calls<1)throw Error("Nothing rendered");
+        draws++;
+        if(i===Math.floor(expected.length/2) && list.length===clips.length){
+          const img=new Image();img.src=renderer.domElement.toDataURL();img.width=440;
+          img.alt=name;const figure=document.createElement("figure"),caption=document.createElement("figcaption");
+          caption.textContent=name;figure.append(img,caption);container.append(figure);
+        }
+      }
+    }
+    mixer.stopAllAction();mixer.uncacheRoot(actor);
+    if(!Number.isFinite(worst))throw Error("Non-finite coordinate");
+    return {error:worst,pass:worst<=.03001,draws};
+  }
+  const first=run([clips[0]]),all=clips.length===1?first:run(clips);
+  actor.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())m?.dispose()});
+  return {name,frames:expected.length,keys,revision:T.REVISION,clipCount:clips.length,first,all};
+}
+for (const name of cases){
+  try{results.push(await sample(name))}catch(e){results.push({name,error:String(e)})}
+  out.textContent=JSON.stringify(results,null,2);
+}
+out.dataset.complete="yes";
+</script></html>
