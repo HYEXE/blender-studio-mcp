@@ -1,6 +1,6 @@
 # Blender Studio MCP
 
-[1.0.1 비동기 촬영과 미리보기](docs/phase-15.md) · [영역 보정](docs/phase-14.md) · [이미지 대조 실험](benchmarks/README.md#image-transport-control)
+[데모](https://hyexe.github.io/blender-studio-mcp/?lang=ko) · [1.0.1 비동기 촬영과 미리보기](docs/phase-15.md) · [영역 보정](docs/phase-14.md) · [이미지 대조 실험](benchmarks/README.md#image-transport-control)
 
 Blender 작업을 검색하고 실행하고 확인하는 독립 로컬 MCP 서버입니다. 1.0.1은 세 도구와 19개 SDK 모듈, 72개 함수를 제공합니다. [제품 촬영 SDK](docs/phase-12.md)와 [반복 부품·촬영 자동화](docs/phase-13.md)는 1.0.1에 포함됩니다. 서버와 SDK는 [GPL-3.0-or-later](LICENSE)로 제공됩니다. Blender Foundation 및 Blender Studio와 무관한 독립 프로젝트입니다.
 

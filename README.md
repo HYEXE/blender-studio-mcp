@@ -9,7 +9,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/pyproject.toml)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-28785d)](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/LICENSE)
 
-[Quick start](#quick-start) · [Examples](#examples) · [Benchmarks](#benchmarks) · [Configuration](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/README.en.md) · [한국어](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/README.ko.md)
+[Live demo](https://hyexe.github.io/blender-studio-mcp/) · [Quick start](#quick-start) · [Examples](#examples) · [Benchmarks](#benchmarks) · [Configuration](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/README.en.md) · [한국어](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/README.ko.md)
 
 ![AVERA R3, a silver rangefinder with a knurled focus ring, black leather and coated glass](https://raw.githubusercontent.com/HYEXE/blender-studio-mcp/v1.0.1/docs/avera.png)
 

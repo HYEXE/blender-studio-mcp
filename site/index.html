@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender Studio MCP — Render gallery &amp; setup</title>
+<meta name="description" content="Explore real Blender renders and set up a read-only MCP connection for Codex, Claude Code or another client.">
+<meta property="og:image" content="https://hyexe.github.io/blender-studio-mcp/avera.png">
+<link rel="icon" href="cube.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header>
+<div class="brand"><img src="cube.svg" width="40" height="40" alt="">Blender Studio MCP</div>
+<nav><a id="docs" href="https://github.com/HYEXE/blender-studio-mcp/blob/main/README.en.md" data-ko="문서 ↗">Documentation ↗</a>
+<a href="https://github.com/HYEXE/blender-studio-mcp">GitHub ↗</a>
+<div id="language"><button lang="en">EN</button> / <button lang="ko">KO</button></div></nav>
+</header>
+<main>
+<section class="intro">
+<h1>Blender<br>Studio MCP<span>.</span></h1>
+<p data-ko="AI 에이전트를 Blender에 연결하세요. 장면을 살펴보고, 편집을 허용하면 3D 모델을 만들고 렌더 결과를 확인할 수 있습니다.">Connect your AI agent to Blender. Inspect a scene in read-only mode, then enable edits to model objects, adjust lighting and review renders.</p>
+</section>
+<section id="install">
+<h2 data-ko="설치">Install</h2>
+<div id="clients"><button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude">Claude Code</button><button data-client="json">JSON</button></div>
+<div class="terminal"><code id="cmd">uvx blender-studio-mcp-server@1.0.1 setup --client codex</code>
+<button id="copy" aria-label="Copy command"><svg viewBox="0 0 24 24"><rect x="9" y="8" width="12" height="14" rx="2"/><path d="M6 16H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><output></output></div>
+<p id="tip"></p>
+<details>
+<summary data-ko="준비 사항 및 연결 확인">Requirements &amp; connection check</summary>
+<div lang="en" class="instructions">
+<p>Install Python 3.11+, <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, Blender and <a href="https://www.blender.org/lab/mcp-server/">Blender Lab MCP</a> with its matching add-on. Start the bridge in a test scene on 127.0.0.1:9876.</p>
+<p>Run the setup command above in a terminal. Restart your client and ask “Which objects are in this scene?” Check for <b>read_scene: true</b> with this command.</p></div>
+<div lang="ko" class="instructions" hidden><p>Python 3.11 이상, <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, Blender와 <a href="https://www.blender.org/lab/mcp-server/">Blender Lab MCP</a> 서버 및 애드온을 설치하세요. 테스트 장면에서 브리지를 127.0.0.1:9876으로 시작하세요.</p>
+<p>터미널에서 위 명령을 실행한 뒤 클라이언트를 재시작하고 “장면에 어떤 오브젝트가 있어?”라고 물어보세요. 아래 명령으로 <b>read_scene: true</b>를 확인할 수 있습니다.</p></div>
+<code>uvx blender-studio-mcp-server@1.0.1 doctor --live</code>
+</details>
+</section>
+<section class="gallery" aria-label="Blender renders">
+<button id="expand" aria-label="Enlarge"><img id="art" src="avera.png" fetchpriority="high" alt="AVERA R3"><svg viewBox="0 0 24 24"><path d="M14 3h7v7m0-7-8 8M3 14v7h7m-7 0 8-8"/></svg></button>
+<div class="caption"><div aria-live="polite"><h2 id="title">AVERA R3</h2><div id="description"></div></div>
+<div class="arrows"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div></div>
+<div id="thumbs"></div>
+</section>
+</main>
+<footer><a href="https://github.com/HYEXE/blender-studio-mcp/releases/tag/v1.0.1">v1.0.1</a>
+<a href="https://pypi.org/project/blender-studio-mcp-server/">PyPI</a>
+<a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.HYEXE%2Fblender-studio-mcp/versions/1.0.1">MCP Registry</a>
+<small data-ko="독립 오픈소스 프로젝트 · GPL-3.0-or-later">Independent open source project · GPL-3.0-or-later</small></footer>
+<dialog aria-labelledby="modalTitle"><button id="close" aria-label="Close">×</button><img id="large" alt=""><div class="caption"><b id="modalTitle"></b><a id="source" target="_blank" rel="noopener"></a></div></dialog>
+</body>
+</html>
