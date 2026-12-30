@@ -16,7 +16,7 @@ nav a{text-decoration:none}
 #language [aria-pressed=true],footer a:nth-child(2){color:#b64900}
 main{display:grid;grid-template-columns:36% 61%;justify-content:space-between;grid-template-rows:auto 1fr;gap:0;padding:clamp(30px,3.25vw,52px) 0}
 h1,h2,p{margin:0}
-h1{font-size:min(6.55vw,97px);line-height:.96;letter-spacing:-.075em;font-weight:800;margin:.2em 0 .27em -.035em;color:#070707}
+h1{white-space:nowrap;font-size:min(6.25vw,92px);line-height:.96;letter-spacing:-.075em;font-weight:800;margin:.2em 0 .27em -.035em;color:#070707}
 h1 span{display:inline-block;overflow:hidden;vertical-align:baseline;color:transparent;width:.18em;height:.18em;margin-left:.05em;border-radius:50%;background:var(--accent)}
 .intro p{font-size:clamp(17px,1.48vw,22px);line-height:1.38;letter-spacing:-.018em}
 h2{font-size:clamp(24px,2.25vw,34px);line-height:1.15;letter-spacing:-.045em;font-weight:750}
@@ -56,7 +56,7 @@ dialog::backdrop{background:#000c}
 dialog img{display:block;max-width:94vw;max-height:76vh;margin:auto}
 dialog .caption{padding:0 18px;margin:16px 0}
 #close{font:30px/24px Arial}
-@media(max-width:980px){main{grid-template-columns:40% 56%}h1{font-size:7vw}.brand img{width:32px}.terminal{padding:12px}#clients{margin-bottom:14px}.arrows button{width:42px}.caption{margin:14px 0 20px}}
+@media(max-width:980px){main{grid-template-columns:40% 56%}h1{font-size:6.7vw}.brand img{width:32px}.terminal{padding:12px}#clients{margin-bottom:14px}.arrows button{width:42px}.caption{margin:14px 0 20px}}
 @media(max-width:780px){
 body{width:min(91%,580px)}header{height:66px}.brand{font-size:18px;gap:7px}.brand img{width:25px}nav{font-size:14px;gap:10px}#docs{display:none}
 main{display:flex;flex-direction:column;padding:24px 0 32px}.intro p{font-size:16px}h1{font-size:min(12vw,66px);margin:0 0 14px;line-height:.98}
