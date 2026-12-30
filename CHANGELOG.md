@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Publish on PyPI as `blender-studio-mcp-server` with a matching uvx launcher. Keep the original CLI and MCP server name.
+
 ## 1.0.0
 
 - Added read-only Codex and Claude Code setup, JSON export, executable discovery and a doctor subcommand.

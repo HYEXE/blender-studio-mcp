@@ -4,7 +4,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from scripts.check_dist import VERSION, check_license, validate
+from scripts.check_dist import PROJECT, VERSION, check_license, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmarks"))
@@ -16,7 +16,7 @@ class ReleaseTests(unittest.TestCase):
     def test_version_in_lock(self):
         packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
         self.assertEqual(
-            [p["version"] for p in packages if p["name"] == "blender-studio-mcp"], [VERSION]
+            [p["version"] for p in packages if p["name"] == PROJECT["name"]], [VERSION]
         )
 
     def test_distribution_license(self):

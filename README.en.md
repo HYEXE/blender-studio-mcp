@@ -22,7 +22,7 @@ Use a dedicated environment. From a source checkout with uv, run `uv sync --lock
 
 ```sh
 python -m venv .venv
-.venv/bin/python -m pip install ./blender_studio_mcp-1.0.0-py3-none-any.whl
+.venv/bin/python -m pip install ./blender_studio_mcp_server-1.0.1-py3-none-any.whl
 .venv/bin/blender-studio-doctor
 .venv/bin/blender-studio-mcp
 ```

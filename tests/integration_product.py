@@ -16,7 +16,7 @@ async def exercise(marker):
     async with session(
         "Studio", profile="production", executable=os.environ["STUDIO_CANDIDATE"]
     ) as (client, meta):
-        assert meta["version"] == "1.0.0"
+        assert meta["version"] == "1.0.1"
         assert check(await client.call_tool("observe", {}))["scene_name"] == marker
         names = check(await client.call_tool("search", {"query": "product"}))["hits"]
         assert len([entry for entry in names if entry["name"].startswith("product.")]) == 6

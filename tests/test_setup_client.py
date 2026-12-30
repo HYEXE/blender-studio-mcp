@@ -19,6 +19,9 @@ class SetupTest(unittest.TestCase):
         manifest = json.loads((ROOT / "server.json").read_text())
         package = manifest["packages"][0]
         self.assertEqual(project["name"], package["identifier"])
+        self.assertEqual(
+            project["scripts"][project["name"]], project["scripts"]["blender-studio-mcp"]
+        )
         self.assertEqual(project["version"], package["version"])
         self.assertEqual(project["version"], manifest["version"])
         self.assertIn(
@@ -43,7 +46,7 @@ class SetupTest(unittest.TestCase):
         with patch("shutil.which", return_value=sys.executable):
             self.assertEqual(
                 setup_client.configuration()["args"],
-                ["blender-studio-mcp@" + setup_client.version("blender-studio-mcp")],
+                ["blender-studio-mcp-server@" + setup_client.version("blender-studio-mcp-server")],
             )
         with patch.dict(os.environ, {"BLENDER_MCP_PORT": "0"}), self.assertRaises(ValueError):
             setup_client.configuration(local=True)

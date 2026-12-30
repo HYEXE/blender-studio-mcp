@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing approved release tag, for example v1.0.0
+        description: Existing approved release tag, for example v1.0.1
         required: true
         type: string
 permissions: {}
@@ -73,7 +73,7 @@ jobs:
           set -eu
           version=$(jq -r .version server.json)
           name=$(jq -r .name server.json)
-          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 "https://pypi.org/pypi/blender-studio-mcp/$version/json" -o "$RUNNER_TEMP/pypi.json"
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 "https://pypi.org/pypi/blender-studio-mcp-server/$version/json" -o "$RUNNER_TEMP/pypi.json"
           jq -e --arg name "$name" '.info.description | contains("mcp-name: " + $name)' "$RUNNER_TEMP/pypi.json"
           curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.62/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
           echo "5cde7ce9e8a4e5e0829d654ad51a93daf745346d359f3f14631ff8a6611e1420  publisher.tar.gz" | sha256sum -c -

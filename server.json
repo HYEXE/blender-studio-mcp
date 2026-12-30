@@ -7,12 +7,12 @@
     "url": "https://github.com/HYEXE/blender-studio-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "blender-studio-mcp",
-      "version": "1.0.0",
+      "identifier": "blender-studio-mcp-server",
+      "version": "1.0.1",
       "transport": {"type": "stdio"}
     }
   ]

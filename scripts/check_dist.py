@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
 VERSION = PROJECT["version"]
 LICENSE = "GPL-3.0-or-later"
-DIST_INFO = f"blender_studio_mcp-{VERSION}.dist-info"
+DIST_NAME = PROJECT["name"].replace("-", "_")
+DIST_INFO = f"{DIST_NAME}-{VERSION}.dist-info"
 ALLOWED_ROOT = {
     "server.json",
     "CONTRIBUTING.md",
@@ -66,7 +67,7 @@ def validate(path, data, *, wheel):
             raise ValueError(f"Stale Python file: {path}")
         return
     if wheel:
-        allowed = path.startswith(f"blender_studio_mcp-{VERSION}.dist-info/") and p.name in {
+        allowed = path.startswith(f"{DIST_NAME}-{VERSION}.dist-info/") and p.name in {
             "METADATA",
             "WHEEL",
             "RECORD",
@@ -79,7 +80,7 @@ def validate(path, data, *, wheel):
             path in ALLOWED_ROOT
             or (p.parts[0] in AREAS and p.suffix in AREAS[p.parts[0]])
             or (
-                path.startswith("src/blender_studio_mcp.egg-info/")
+                path.startswith(f"src/{DIST_NAME}.egg-info/")
                 and p.name
                 in {
                     "PKG-INFO",
@@ -98,8 +99,8 @@ def validate(path, data, *, wheel):
 def inspect(folder):
     paths = [*folder.glob("*.whl"), *folder.glob("*.tar.gz")]
     if {p.name for p in paths} != {
-        f"blender_studio_mcp-{VERSION}-py3-none-any.whl",
-        f"blender_studio_mcp-{VERSION}.tar.gz",
+        f"{DIST_NAME}-{VERSION}-py3-none-any.whl",
+        f"{DIST_NAME}-{VERSION}.tar.gz",
     }:
         raise ValueError("Expected one exact-version wheel and sdist in a clean directory")
     sources = {
@@ -114,7 +115,7 @@ def inspect(folder):
         for path in z.namelist():
             validate(path, z.read(path), wheel=True)
     with tarfile.open(archive) as t:
-        base = f"blender_studio_mcp-{VERSION}/"
+        base = f"{DIST_NAME}-{VERSION}/"
         check_license(
             t.extractfile(base + "PKG-INFO").read(), t.extractfile(base + "LICENSE").read()
         )
@@ -122,7 +123,7 @@ def inspect(folder):
         for member in t:
             if member.isdir():
                 continue
-            if not member.isfile() or not member.name.startswith(f"blender_studio_mcp-{VERSION}/"):
+            if not member.isfile() or not member.name.startswith(f"{DIST_NAME}-{VERSION}/"):
                 raise ValueError("Invalid source member")
             path = member.name.split("/", 1)[1]
             validate(path, t.extractfile(member).read(), wheel=False)

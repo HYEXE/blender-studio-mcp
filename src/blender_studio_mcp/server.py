@@ -503,7 +503,7 @@ async def serve():
     task = os.environ.get("STUDIO_TASK", "asset") if profile == "production" else None
     server = Server(
         "blender-studio-mcp",
-        version="1.0.0",
+        version="1.0.1",
         instructions="Inspect with observe({}) first. Batch edits. Default product.deliver(path) checks and corrects exposure without extra Cycles passes. Use delivery.bundle for animation. Return small dicts, no base64. Never replay uncertain edits."
         if task is not None
         else guided.GUIDE

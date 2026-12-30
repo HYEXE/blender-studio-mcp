@@ -1,6 +1,6 @@
 [project]
-name = "blender-studio-mcp"
-version = "1.0.0"
+name = "blender-studio-mcp-server"
+version = "1.0.1"
 description = "Three-tool stdio frontend for Blender MCP"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -21,6 +21,7 @@ Issues = "https://github.com/HYEXE/blender-studio-mcp/issues"
 Releases = "https://github.com/HYEXE/blender-studio-mcp/releases"
 
 [project.scripts]
+blender-studio-mcp-server = "blender_studio_mcp.server:main"
 blender-studio-recover = "blender_studio_mcp.recovery:main"
 blender-studio-doctor = "blender_studio_mcp.doctor:main"
 blender-studio-mcp = "blender_studio_mcp.server:main"

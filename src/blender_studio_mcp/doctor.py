@@ -43,7 +43,7 @@ async def diagnose(live=False):
     )
     report = {
         "recovery_enabled": bool(directory and os.environ.get("STUDIO_TRUSTED") == "1"),
-        "version": version("blender-studio-mcp"),
+        "version": version("blender-studio-mcp-server"),
         "sdk_functions": len(catalog()),
         "profile": profile,
         "trusted": os.environ.get("STUDIO_TRUSTED") == "1",

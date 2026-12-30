@@ -1,4 +1,6 @@
-# Release 1.0.0
+# Release 1.0.1
+
+PyPI distribution: `blender-studio-mcp-server`. The Python import and the existing blender-studio-mcp command stay unchanged.
 
 The server and SDK use [GPL-3.0-or-later](../LICENSE). Distribute the source archive alongside the wheel and SHA256SUMS in the [GitHub release](https://github.com/HYEXE/blender-studio-mcp/releases). Keep the release marked as a prerelease while its version contains rc. Use a tag matching the package version prefixed with v.
 

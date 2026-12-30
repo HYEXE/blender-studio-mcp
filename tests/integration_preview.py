@@ -18,7 +18,7 @@ async def run(marker):
     async with session(
         "Studio", profile="production", executable=os.environ["STUDIO_CANDIDATE"]
     ) as (c, meta):
-        assert meta["version"] == "1.0.0"
+        assert meta["version"] == "1.0.1"
         assert check(await c.call_tool("observe", {}))["scene_name"] == marker
 
         async def preview(hit, pre="", suffix=""):

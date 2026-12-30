@@ -40,7 +40,7 @@ def configuration(local=False):
         raise ValueError("Install uv and put uvx on PATH.")
     return {
         "command": os.path.abspath(uvx),
-        "args": [f"blender-studio-mcp@{version('blender-studio-mcp')}"],
+        "args": [f"blender-studio-mcp-server@{version('blender-studio-mcp-server')}"],
         "env": env,
     }
 
