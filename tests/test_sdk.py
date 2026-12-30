@@ -11,7 +11,7 @@ from blender_studio_mcp.server import Studio, output, search
 class SDKContract(unittest.TestCase):
     def test_catalog_examples_and_signatures(self):
         entries = catalog()
-        self.assertEqual(len(entries), 59)
+        self.assertEqual(len(entries), 72)
         self.assertEqual(len({e["name"] for e in entries}), len(entries))
         for entry in entries:
             with self.subTest(name=entry["name"]):

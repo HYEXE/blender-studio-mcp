@@ -44,7 +44,7 @@ async def frontend(trusted, profile="full", *, recovery=None):
 
 
 @contextmanager
-def disposable(directory, gui=False, *, instances=None):
+def disposable(directory, gui=False, *, instances=None, trace=None):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -80,6 +80,15 @@ bpy.ops.wm.save_as_mainfile(filepath={str(fixture)!r}, copy=True)
         "--port",
         str(port),
     ]
+    if trace is not None:
+        if gui:
+            raise ValueError("Timing requires background mode")
+        args[args.index("--command") : args.index("--command")] = [
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(trace),
+        ]
     if gui:
         # Use a separate process. Never persist this instance's bridge port.
         launch = f"""

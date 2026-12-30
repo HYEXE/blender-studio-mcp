@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.HYEXE/blender-studio-mcp",
+  "title": "Blender Studio MCP",
+  "description": "Inspect scenes, model assets and verify animated GLB exports. Requires Blender Lab MCP.",
+  "repository": {
+    "url": "https://github.com/HYEXE/blender-studio-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "blender-studio-mcp",
+      "version": "1.0.0",
+      "transport": {"type": "stdio"}
+    }
+  ]
+}

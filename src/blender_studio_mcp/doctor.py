@@ -11,6 +11,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from .catalog import catalog
+from .discovery import blender_command
 from .production import TASKS
 from .server import backend, backend_command, check
 
@@ -19,7 +20,7 @@ async def diagnose(live=False):
     profile = os.environ.get("STUDIO_PROFILE", "full")
     task = os.environ.get("STUDIO_TASK", "asset")
     route = os.environ.get("STUDIO_TRANSPORT", "direct")
-    binary = os.environ.get("BLENDER_PATH", "blender")
+    binary = blender_command()
     tests = {
         "backend_installed": bool(shutil.which(backend_command())),
         "blender_binary": bool(shutil.which(binary)),
@@ -59,13 +60,13 @@ async def diagnose(live=False):
     return report
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--live", action="store_true", help="Read scene metadata via the official local server"
     )
     try:
-        report = asyncio.run(diagnose(parser.parse_args().live))
+        report = asyncio.run(diagnose(parser.parse_args(argv).live))
     except (OSError, RuntimeError, ValueError, ExceptionGroup) as exc:
         parser.exit(
             1,

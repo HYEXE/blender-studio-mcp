@@ -18,3 +18,7 @@ Verified delivery uses a fresh local Blender process with automatic script execu
 
 
 Snapshots can contain the full project, including packed assets. Keep STUDIO_RECOVERY_DIR private, outside version control, synced folders and shared web roots. Retention applies only inside one server session. SHA-256 checks detect accidental corruption and are not an authenticity guarantee. Never load an untrusted recovery archive. Do not blindly retry a disconnected write. A post-edit snapshot failure does not undo a successful edit.
+
+## Opt-in background delivery
+
+Use a private local STUDIO_JOB_DIR for trusted production asset work. It contains complete snapshots, requests, receipts and logs. Anyone sharing that location can see the same jobs. Do not use a shared, synced or untrusted directory. A detached supervisor can outlive its MCP connection. Check status by ID before resubmitting. Cancel queued or rendering jobs through the original spool. Publication is final. The one-hour worker deadline excludes queueing and the initial synchronous snapshot. Never remove active job directories. Inspect partial output after a machine failure. Only use trusted assets, including linked libraries and compositor configurations. The worker disables script auto-execution, but a Blender process can still access local data.

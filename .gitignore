@@ -24,3 +24,6 @@ session-*/restore-*.json
 .env
 .env.*
 !.env.example
+
+# Optional local delivery jobs
+studio-jobs/

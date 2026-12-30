@@ -2,11 +2,11 @@
 
 [Overview](README.md) · [한국어](README.ko.md) · [GPL-3.0-or-later](LICENSE)
 
-The 1.0.0rc2 candidate provides 59 SDK functions. In the production profile, search for `plan` or a comma-separated list of SDK functions. Check camera framing with `delivery.visibility` and export an animated scene with `delivery.bundle`. A separate Blender process checks the GLB clip, timing and object marker positions before any new output names are published.
+[1.0.0](docs/phase-15.md) includes the [production workflow](docs/phase-13.md) and [product photography](docs/phase-12.md) for 72 SDK functions. The public RC2 wheel provides 59. In the production profile, search for `plan` or a comma-separated list of SDK functions. Check camera framing with `delivery.visibility` and export an animated scene with `delivery.bundle`. A separate Blender process checks the GLB clip, timing and object marker positions before any new output names are published.
 
 [Candidate guide](docs/phase-10.md) · [Contributing](CONTRIBUTING.md) · [Reproduction](benchmarks/README.md) · [Security](SECURITY.md)
 
-## Recovery in RC2
+## Recovery
 
 Set STUDIO_RECOVERY_DIR to a private absolute path to retain per-session snapshots for trusted live edits. After an interruption, run `blender-studio-recover SESSION_DIRECTORY --output NEW_FILE.blend` and inspect the new copy in a separate Blender process. The original stays in place. The optional STUDIO_MAX_EXECUTIONS limit counts dispatched execute calls. The default is unlimited. See [recovery details](docs/phase-11.md).
 
@@ -16,13 +16,13 @@ Set STUDIO_RECOVERY_DIR to a private absolute path to retain per-session snapsho
 - A separate installation of [Blender Lab MCP](https://www.blender.org/lab/mcp-server/) with its matching Blender add-on. The tested distribution is `blender-mcp` 1.0.3 with the `blmcp` Python module. Projects with similar names may use incompatible protocols. This package does not include the upstream server or add-on.
 - The local bridge must be running for scene operations. The SDK path must be readable from the same machine. Search uses local documents and the SDK catalog.
 
-## Install the candidate
+## Install the local build
 
 Use a dedicated environment. From a source checkout with uv, run `uv sync --locked` and `uv run --locked blender-studio-mcp`. Alternatively, from a directory containing the locally built wheel, run the following commands.
 
 ```sh
 python -m venv .venv
-.venv/bin/python -m pip install ./blender_studio_mcp-1.0.0rc2-py3-none-any.whl
+.venv/bin/python -m pip install ./blender_studio_mcp-1.0.0-py3-none-any.whl
 .venv/bin/blender-studio-doctor
 .venv/bin/blender-studio-mcp
 ```

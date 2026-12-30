@@ -1,5 +1,4 @@
-# Deliberately inactive. See docs/release.md before enabling this template.
-name: Manual PyPI upload
+name: Publish to PyPI and MCP Registry
 on:
   workflow_dispatch:
     inputs:
@@ -33,9 +32,12 @@ jobs:
               raise SystemExit("Release version mismatch")
           PY
       - run: uv run --locked python -m unittest discover -s tests
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
       - run: uv build
       - run: uv run --locked python scripts/check_dist.py dist
       - run: uvx --from twine==7.0.0 twine check --strict dist/*.whl dist/*.tar.gz
+      - run: uvx check-wheel-contents==0.6.3 dist/*.whl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: packages
@@ -55,3 +57,27 @@ jobs:
           name: packages
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the PyPI description and publish with GitHub OIDC
+        run: |
+          set -eu
+          version=$(jq -r .version server.json)
+          name=$(jq -r .name server.json)
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 "https://pypi.org/pypi/blender-studio-mcp/$version/json" -o "$RUNNER_TEMP/pypi.json"
+          jq -e --arg name "$name" '.info.description | contains("mcp-name: " + $name)' "$RUNNER_TEMP/pypi.json"
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.62/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo "5cde7ce9e8a4e5e0829d654ad51a93daf745346d359f3f14631ff8a6611e1420  publisher.tar.gz" | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

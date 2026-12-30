@@ -149,3 +149,86 @@ uv run --locked python benchmarks/suite_results.py "$root" benchmark-runs/compar
 For the GLB and FBX probes see [engine notes](../docs/engines.md). Only RC2 has rolling recovery enabled. The session-private snapshot directory is separate from submissions. Both Studio versions use production, interaction for characters and asset for the other tasks. The prior version and Lab run with their normal capabilities. No execution budget is enforced by the harness. The non-character prompts suggest batching calls. Include time for approvals and any automatic saves. Use the complete session counters once, keeping failed attempts and cached inputs visible. Inspect incomplete runs and report missing telemetry separately. Never replace missing usage with an estimate. The top-level evaluation process and offline engine review are outside these counters.
 
 The code verifies 36 unique CLI thread IDs, requested model, effort, installed version, prompt hashes, QA totals and equal domain coverage. It reports per-domain and combined mean, median, sample standard deviation and success-only means. Check results do not replace a visual review. Model accounts, raw sessions, snapshots and external assets must stay outside the published tree.
+
+## Phase 12
+
+[Prompt](photo/brief.md) · [Scoring protocol](photo/rubric.md) · [SDK guide](../docs/phase-12.md)
+
+The camera comparison uses **nine paid-quota Codex turns** in ephemeral processes with a new loopback Blender per turn. Use a new output root. Install both wheels separately and set absolute STUDIO_PREVIOUS (RC2), STUDIO_CANDIDATE (RC3), STUDIO_BACKEND (Blender Lab 1.0.3) and BLENDER_PATH. Check the installed versions and sign in to Codex first. Both Studio arms use production / asset with recovery off. The example below uses serial calls. The local experiment staggered parallel launches, so timings can vary with host load. Inspect failures and keep original sessions. Raw logs contain code, local paths and image payloads. Keep them private.
+
+```sh
+set -e
+root=benchmark-runs/photo
+for t in 1 2 3; do
+    for arm in Lab RC2 RC3; do
+        uv run --locked python benchmarks/photo_run.py "$root" "$arm" "$t"
+    done
+done
+"$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 1 --python benchmarks/photo/judge.py -- "$root"/*-?
+uv run --locked python benchmarks/photo_results.py "$root" benchmark-runs/photo-report
+```
+
+The summary reads the original PNG and Blender checks separately from each CLI turn. Its numeric CSV and JSON files exclude prompts, code and raw conversation events. Judge image pairs in shuffled order before consulting run labels. Publish visual scores separately with comments, and do not infer visual quality from polygon counts.
+
+## Phase 15
+
+[Five-product protocol](products/rubric.md) · [SDK guide](../docs/phase-15.md)
+
+The full comparison consumes **45 independent Codex sessions**. Each subject has three runs in each configuration. Use a fresh folder, a trusted disposable local setup and absolute paths. Set BLENDER_PATH, STUDIO_BACKEND (Blender Lab 1.0.3), STUDIO_PREVIOUS (Studio 1.0.0rc5) and STUDIO_CANDIDATE (1.0.0). Both Studio installations run production / asset with recovery disabled. The camera task retains the original Phase 12 prompt. The other four prompts concatenate the subject file and common.md with one separating newline. Monitor actual quotas before starting. The CLI must support the requested gpt-6.3-astra model. Standard CI does not run paid sessions.
+
+```sh
+set -eu
+root=benchmark-runs/products
+for n in 1 2 3; do
+    for task in watch headphones camera perfume wheel; do
+        for arm in Lab RC5 V1; do
+            uv run --locked python benchmarks/products_run.py "$root" "$arm" "$task" "$n"
+        done
+    done
+done
+"$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 1 --python benchmarks/products/judge.py -- "$root"/*-?
+uv run --locked python benchmarks/products_results.py "$root" benchmark-runs/products-report
+```
+
+This reproduction runs serially. The local study used staggered parallel queues on the same Mac. Never replace an observed failure with a fresh sample. Incomplete or unmatched telemetry needs manual review. Session events and Blender logs can contain private code and paths. Keep raw folders private.
+
+The offline collector compares unique threads, version and prompt fingerprints, counters and event timestamps. It partitions the union of MCP spans by Blender callbacks on the same host clock. Render spans are grouped by actual requested pixel dimensions, not by the agent's claimed purpose. Save callbacks measure Blender saves, not all disk I/O. Other execute time includes code, transport and evaluation. The non-MCP interval includes generation, approvals and overhead. None of these are a direct measure of model inference time. Image review is separate from the technical gates.
+
+To isolate mesh creation, run `benchmarks/products/kernel.py` in a factory Blender via --python and pass two installed SDK directories followed by a JSON output path after --. It alternates build order, drops one warm-up pair per case and checks coordinates and polygon corner indices.
+
+### Image transport control
+
+Run separately from the 45 production trials. This consumes **18 more independent Codex turns**. It uses a fixed one-tool local MCP fixture with the same name, schema, prompt and requested Astra model. Each of two existing render fixtures is sent as plain Base64 text, native PNG image content and a preview converted by the same RC5 function as production. No pixel conversion occurs between text and native. PNG path metadata is removed in both arms. Preview conversion may reduce dimensions or recompress pixels. Rotate the condition order each round. A single call and a fixed final reply limit variation but do not remove server, cache and intermediary effects.
+
+```sh
+uv run --locked python benchmarks/image_transport.py --run benchmark-runs/transport
+uv run --locked python benchmarks/image_transport.py --report benchmark-runs/transport > benchmark-runs/transport.json
+```
+
+The report validates distinct thread IDs, one MCP call per session and the correct fixture. Check ok and event_matches before interpreting differences. Input tokens include cached tokens. Do not treat a raw payload length as an input token count or assume the CLI presents every recorded byte to the model. Use the provided scene only if trusted. For a separate exposure control, launch Blender with a saved scene containing Hero and Macro and run benchmarks/quality_control.py via --python, followed by --, absolute RC4 and RC5 SDK directories and a new output path. This renders 12 final images and may use additional attempts before selection. Control runs are not included in the production sample.
+
+
+Run the same 18 cells with --display to request explicit presentation of the returned block before classifying it. Use another clean folder. These are separate conditions. The first study can acknowledge a tool call without presenting the payload to the model, even when the CLI logs the entire response. In the display condition a raw text block is classified as TEXT, while the rendered image is classified as CUBE or DESK. Interpretation depends on the client. Compare each mode within each condition and check the recorded output. Running both studies uses 36 turns in addition to 45 product turns.
+
+```sh
+uv run --locked python benchmarks/image_transport.py --display --run benchmark-runs/display
+uv run --locked python benchmarks/image_transport.py --display --report benchmark-runs/display > benchmark-runs/display.json
+```
+
+
+The RC5 benchmark records after_timeout_s separately. A render that starts during an MCP call can still be running after the CLI reports a timeout. Only intervals tied to an explicit tools/call timeout are eligible. Count these seconds once under the Blender stage and subtract the same amount when reconciling the sum of stages with the MCP wait counter. A startup failure without a thread, tool use or usage event must remain recorded as a launch incident, distinct from completed model attempts. The local run raised startup_timeout_sec from 60 to 180 after two such failures. Keep both the all-attempt and successful-only summaries when any started turn fails.
+
+
+### Still delivery, caching and queue tests
+
+The Phase 15 free-production run keeps the Phase 14 requests, including the original camera prompt. The background job extension is tested separately. The Blender timing probe initializes all scenes with two render threads. Independent lanes can share a host and durations are sensitive to that load. Studio 1.0.0 emits a local logging event after product.deliver finishes. The Blender test process writes its enabled flag and shot metadata to deliveries.jsonl outside the scene. RC5 does not emit that event. The collector distinguishes runtime evidence, code with final artifacts and unknown cases. A direct call with no correct argument uses the default. Dynamic arguments are not assumed to be enabled. Treat accepted changes separately from the number of enabled sessions.
+
+Use only trusted local scenes with Hero and Macro cameras. The paired stills script does not start model sessions. Supply five input paths (one for each subject) to reproduce the full design. Each scene is tested at its starting exposure, four stops darker and three stops brighter. Every setting is evaluated with both SDKs and automatic correction on/off. The four conditions rotate order. Example invocation for one scene follows.
+
+```sh
+"$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 1 --python benchmarks/products/paired_stills.py -- "$RC5_SDK" "$V1_SDK" "$NEW_FOLDER" "$SCENE"
+uv run --locked python tests/integration_preview.py
+STUDIO_TEST_HOLD=245 uv run --locked python tests/integration_jobs.py
+```
+
+Install the new wheel first and point STUDIO_CANDIDATE at that executable. The queue integration test creates an isolated server, closes its client, waits and reconnects. It also tests active rendering, duplicate IDs and cancellation. The long hold is a deliberate queue delay. Running it takes at least four minutes. It is not a four-minute ray-tracing measurement. Do not expose snapshots, raw model logs or credentials in reports.

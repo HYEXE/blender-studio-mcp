@@ -1,4 +1,4 @@
-# Release candidate 1.0.0rc2
+# Release 1.0.0
 
 The server and SDK use [GPL-3.0-or-later](../LICENSE). Distribute the source archive alongside the wheel and SHA256SUMS in the [GitHub release](https://github.com/HYEXE/blender-studio-mcp/releases). Keep the release marked as a prerelease while its version contains rc. Use a tag matching the package version prefixed with v.
 
@@ -25,4 +25,6 @@ Verify wheel installation from a separate working directory with the source dire
 
 The read-only GitHub Actions workflow checks Python 3.11 through 3.14 on Ubuntu, Windows and macOS. It does not launch Blender or paid model sessions. Inspect the job results for the release commit before relying on platform coverage.
 
-GitHub Releases is the download channel for this candidate. The optional PyPI template in `release/publish.yml.example` is inactive. Before any registry release, check name ownership, review branding and configure a protected publishing environment. Never place credentials in the source tree.
+Configure the PyPI trusted publisher for HYEXE/blender-studio-mcp, workflow `publish.yml`, environment `pypi`. Limit the environment to approved release tags. Keep the package version, server.json, README ownership marker and release tag aligned. Review the archive file list before publishing.
+
+After the tag is pushed and verification passes, manually dispatch Publish to PyPI and MCP Registry on that tag with the same tag as input. The workflow publishes the distributions via OIDC, verifies the README marker on PyPI and uses GitHub OIDC for the registry. Confirm both public records. If the registry step fails, retry only the failed jobs. Never overwrite a PyPI version.

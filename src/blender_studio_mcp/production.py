@@ -10,18 +10,41 @@ from pathlib import Path
 from mcp import types
 
 from .catalog import catalog, sdk_hits
+from .jobs import ID, Delivery
 from .routes import require_trust
 
 TASKS = {
     "interaction": "Use studio.interaction for handoff, reach, audit and preview. Finish with studio.delivery.bundle(absolute_blend_path, marker_object_names, frame=...) for a new blend, same-stem animated GLB and preview.png with automatic Blender readback.",
-    "asset": "Use studio.modeling, materials and animation. Check camera with delivery.visibility and interaction.preview. Finish with studio.delivery.bundle(absolute_blend_path, marker_object_names, frame=...) for new blend, animated GLB and preview.png.",
+    "asset": "Search product once. Batch changes, one optional interaction.preview(1,width=384,samples=3). Finish with result=studio.product.deliver(path). Keep automatic correction enabled unless manual exposure is requested: it reuses the same render. Python globals reset.",
     "model": "assembly.shell, modeling.box, materials.pbr, validation.mesh",
     "motion": "assembly.bake, assembly.sequence, clips.retarget, clips.evaluate, inspection.motion",
     "export": "delivery.bundle, delivery.duplicates, assembly.deliver, game.export_asset, export.load",
 }
 
 
+_PRODUCT = (
+    "product.preflight",
+    "product.review",
+    "product.radial",
+    "product.surface",
+    "product.stage",
+    "product.deliver",
+)
+_PHOTO = (
+    "photo.ring",
+    "photo.lens",
+    "photo.stills",
+    "photo.finish",
+    "photo.rig",
+    "photo.audit",
+    "photo.capture",
+    "assembly.checkpoint",
+)
 _STEPS = {
+    "photo": (
+        "Machine details, apply finishes, fit cameras after setting aspect, audit and render stills",
+        _PHOTO,
+    ),
     "model": (
         "Build geometry and assign materials",
         ("modeling.box", "modeling.sphere", "modeling.cylinder", "modeling.bevel", "materials.pbr"),
@@ -44,6 +67,17 @@ _STEPS = {
     ),
 }
 _TERMS = {
+    "photo": (
+        "photo",
+        "studio lighting",
+        "photoreal",
+        "knurl",
+        "실사",
+        "널링",
+        "접사",
+        "제품 사진",
+        "스튜디오 조명",
+    ),
     "model": (
         "mesh",
         "material",
@@ -100,9 +134,23 @@ def guidance(query, task):
             "hits": [{"scope": "sdk", **entries[n]} for n in names[:12]],
             "truncated": len(names) > 12,
         }
+    if q in ("product", "studio.product", "product.*", "studio.product.*", "제품 제작"):
+        return {
+            "hits": [
+                {
+                    "name": n,
+                    "signature": entries[n]["signature"],
+                    "description": entries[n]["description"].split(". ")[0],
+                }
+                for n in (*_PRODUCT, "photo.ring", "photo.lens", "photo.audit")
+            ],
+            "truncated": False,
+        }
+    if q in ("photo", "photo.*", "studio.photo", "studio.photo.*"):
+        return {"hits": [{"scope": "sdk", **entries[n]} for n in _PHOTO], "truncated": False}
     if q in {"plan", "계획", "workflow"}:
         selected = {
-            "asset": ["model", "motion", "review", "export"],
+            "asset": ["model", "photo", "motion", "review", "export"],
             "interaction": ["model", "interaction", "review", "export"],
             "model": ["model", "review"],
             "motion": ["motion", "review"],
@@ -118,6 +166,8 @@ def guidance(query, task):
     if "interaction" in selected:
         selected = list(dict.fromkeys([*selected, "review", "export"]))
     wanted = list(dict.fromkeys(n for group in selected for n in _STEPS[group][1]))
+    if task == "asset" and "photo" in selected:
+        wanted = list(dict.fromkeys((*_PRODUCT, *wanted)))
     return {
         "plan": [_STEPS[group][0] for group in selected],
         "hits": [{"name": n, "signature": entries[n]["signature"]} for n in wanted],
@@ -125,7 +175,7 @@ def guidance(query, task):
     }
 
 
-def inventory(task, trusted):
+def inventory(task, trusted, *, jobs=False):
     if task not in TASKS:
         raise ValueError("Invalid STUDIO_TASK")
 
@@ -143,7 +193,7 @@ def inventory(task, trusted):
         )
 
     text = {"type": "string", "minLength": 1, "maxLength": 512}
-    return [
+    tools = [
         tool(
             "search",
             "Get a plan and grouped SDK signatures in one query. Describe your goal, use plan, or comma-separated function names.",
@@ -159,11 +209,31 @@ def inventory(task, trusted):
         ),
         tool(
             "observe",
-            "Omit target for the scene. Otherwise supply one exact object name.",
-            {"target": text},
+            "Scene or one object. changes=true returns changed scene fields since previous observe."
+            if task == "asset"
+            else "Scene or one exact object.",
+            {"target": text, "changes": {"type": "boolean"}}
+            if task == "asset"
+            else {"target": text},
             [],
         ),
     ]
+
+    if jobs and trusted and task == "asset":
+        key = {"type": "string", "pattern": ID}
+        launch, watch = tools[1:]
+        launch.description += " For long paired stills submit job_id + delivery instead of code. Retry only the same ID and options. cancel_job stops a private worker before publication."
+        launch.inputSchema["properties"].update(
+            job_id=key, delivery=Delivery.model_json_schema(), cancel_job=key
+        )
+        launch.inputSchema["required"] = []
+        watch.description += (
+            " For job status and final receipt pass job_id with optional wait_seconds."
+        )
+        watch.inputSchema["properties"].update(
+            job_id=key, wait_seconds={"type": "integer", "minimum": 0, "maximum": 20}
+        )
+    return tools
 
 
 def route(name, args, trusted):
@@ -173,6 +243,9 @@ def route(name, args, trusted):
         require_trust(trusted)
         return {"action": "sdk", "code": args["code"]}
     if name == "observe":
+        if args.get("changes") and "target" in args:
+            raise ValueError("Scene changes cannot target one object")
+        args = {k: v for k, v in args.items() if k != "changes"}
         return {"kind": "object", **args} if args else {"kind": "scene"}
     raise ValueError("Unknown production tool")
 

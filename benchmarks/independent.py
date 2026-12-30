@@ -55,7 +55,7 @@ def command(
         "command": cmd,
         "args": args,
         "required": True,
-        "startup_timeout_sec": 60,
+        "startup_timeout_sec": 180,
         "tool_timeout_sec": 240,
     }
     argv = [
@@ -92,6 +92,7 @@ def run(
     task=None,
     recovery=None,
     executable=None,
+    trace=None,
 ):
     folder.mkdir(parents=True, exist_ok=False)
     workspace = folder / "scene"
@@ -106,11 +107,13 @@ def run(
         "usage": None,
     }
     with (
-        disposable(workspace),
+        disposable(workspace, trace=trace),
         (folder / "events.jsonl").open("x") as log,
         (folder / "stderr.log").open("x") as err,
     ):
         start = time.monotonic()
+        if trace is not None:
+            stats["start_monotonic"] = start
         with subprocess.Popen(
             command(
                 side,
@@ -172,7 +175,15 @@ def run(
             p.name: p.stat().st_size
             for p in workspace.iterdir()
             if p.name
-            in ("workshop.blend", "workshop.glb", "scene.blend", "scene.glb", "preview.png")
+            in (
+                "workshop.blend",
+                "workshop.glb",
+                "scene.blend",
+                "scene.glb",
+                "preview.png",
+                "hero.png",
+                "macro.png",
+            )
         }
         (folder / "metrics.json").write_text(json.dumps(stats, indent=2))
         print(stats["usage"], stats["files"], flush=True)

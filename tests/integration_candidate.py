@@ -24,7 +24,7 @@ async def exercise(folder, marker):
         subprocess.run, [str(doctor), "--live"], cwd=folder, env=env, check=True, timeout=45
     )
     async with session("Studio", profile="production", executable=command) as (client, meta):
-        assert meta["version"] == "1.0.0rc2"
+        assert meta["version"] == "1.0.0"
         assert check(await client.call_tool("observe", {}))["scene_name"] == marker
         hits = check(
             await client.call_tool("search", {"query": "interaction.handoff, delivery.bundle"})

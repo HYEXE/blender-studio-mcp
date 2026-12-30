@@ -4,14 +4,14 @@
 
 **Give your AI assistant three tools to build, inspect and repair scenes in Blender.**
 
-[![Release candidate](https://img.shields.io/badge/release-1.0.0rc2-ef8236)](https://github.com/HYEXE/blender-studio-mcp/releases/tag/v1.0.0rc2)
+[![Source](https://img.shields.io/badge/source-1.0.0-ef8236)](https://github.com/HYEXE/blender-studio-mcp/tree/v1.0.0)
 [![Verify distributions](https://github.com/HYEXE/blender-studio-mcp/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/HYEXE/blender-studio-mcp/actions/workflows/verify.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](pyproject.toml)
-[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-28785d)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/pyproject.toml)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-28785d)](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/LICENSE)
 
-[Quick start](#quick-start) · [Examples](#examples) · [Benchmarks](#benchmarks) · [Configuration](README.en.md) · [한국어](README.ko.md)
+[Quick start](#quick-start) · [Examples](#examples) · [Benchmarks](#benchmarks) · [Configuration](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/README.en.md) · [한국어](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/README.ko.md)
 
-![AVERA R3, a silver rangefinder with a knurled focus ring, black leather and coated glass](docs/avera.png)
+![AVERA R3, a silver rangefinder with a knurled focus ring, black leather and coated glass](https://raw.githubusercontent.com/HYEXE/blender-studio-mcp/v1.0.0/docs/avera.png)
 
 *AVERA R3 · 559 meshes · 1,012,924 triangles · Blender 5.3.1 / Cycles*
 
@@ -27,7 +27,13 @@ The camera above was built with custom Python through RC2, checked with `validat
 | `observe` | “Which meshes are in this scene? Is there an active camera?” |
 | `execute` | “Create a beveled shelf, then show it from the front and above.” |
 
-The SDK exposes **59 functions across 17 modules**. Search returns signatures and examples on demand. This independent project uses [Blender Lab MCP](https://www.blender.org/lab/mcp-server/) and has no affiliation with the Blender Foundation or Blender Studio.
+The SDK exposes **72 functions across 19 modules**. Search returns signatures and examples on demand. This independent project uses [Blender Lab MCP](https://www.blender.org/lab/mcp-server/) and has no affiliation with the Blender Foundation or Blender Studio.
+
+## 1.0.0 · Product renders
+
+This checkout includes a bounded preview cache, cropped review renders and automatic exposure correction from the same Cycles buffer. For long two-camera deliveries you can enable private background jobs with stable IDs, polling, reconnection and cancellation.
+
+[Delivery and recovery](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/docs/phase-15.md) · [Exposure controls](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/docs/phase-14.md) · [Dial example](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/examples/product_series.py) · [Optics example](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/examples/studio_optics.py) · [Study protocol](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/benchmarks/products/rubric.md)
 
 ## Quick start
 
@@ -35,27 +41,26 @@ The SDK exposes **59 functions across 17 modules**. Search returns signatures an
 
 Install Python 3.11+, [uv](https://docs.astral.sh/uv/) and the **Blender Lab MCP server and matching add-on** separately. Enable the add-on and start its bridge on `127.0.0.1:9876` in a disposable scene. The reference setup uses macOS, Blender 5.3.1 and Blender Lab MCP 1.0.3 (`blmcp`).
 
-### 2. Install this release
+### 2. Choose one client
 
-Use the repository below or the [release wheel](https://github.com/HYEXE/blender-studio-mcp/releases/tag/v1.0.0rc2). Another project uses the same executable name. Keep this checkout in its own environment and use absolute paths.
+After the 1.0.0 [PyPI release](https://pypi.org/project/blender-studio-mcp/1.0.0/), run one command with uv. Check that the publisher links to HYEXE/blender-studio-mcp before installing.
 
 ```sh
-git clone --branch v1.0.0rc2 --depth 1 https://github.com/HYEXE/blender-studio-mcp.git
-cd blender-studio-mcp
+uvx blender-studio-mcp@1.0.0 setup --client codex
+# Or for Claude Code
+uvx blender-studio-mcp@1.0.0 setup --client claude
+```
+
+This uses your client CLI to register a read-only user entry named `blender-studio`. Append `--dry-run` to preview it or use `--client json` for other clients. Setup discovers local executables and pins the version. Set `STUDIO_BACKEND`, `BLENDER_PATH` or `BLENDER_MCP_PORT` before setup for custom installations. Restart the client and ask “Which objects are in this scene?” To troubleshoot, run `uvx blender-studio-mcp@1.0.0 doctor --live` and look for `read_scene: true`.
+
+**From source or before PyPI publication**, run these commands in the checkout. Keep the environment in place.
+
+```sh
 uv sync --locked
+uv run --locked blender-studio-mcp setup --local --client codex
 ```
 
-Set the two paths to the upstream server and Blender executable, then check the live connection.
-
-```sh
-export STUDIO_BACKEND="/absolute/path/to/blender-mcp"
-export BLENDER_PATH="/absolute/path/to/blender"
-.venv/bin/blender-studio-doctor --live
-```
-
-Look for `"read_scene": true` and `"trusted": false`. On Windows use `.venv\Scripts\blender-studio-doctor.exe` and set the same environment variables in PowerShell.
-
-### 3. Register a local stdio server
+### Manual configuration (optional)
 
 Replace all three paths. Keep your existing Blender configuration intact. Select the Studio tools when testing these examples.
 
@@ -103,15 +108,15 @@ Restart your client and try this first.
 > Use Blender Studio MCP to list the objects in my current scene. Find the signature for modeling.bevel. Leave the scene unchanged.
 
 > [!WARNING]
-> To edit, work on a copy, set `STUDIO_TRUSTED="1"` and restart the server. In the default profile this enables arbitrary Python with your local permissions. Even read-only calls can expose names, paths and screenshots. Other clients retain their own permissions. [Security guide](SECURITY.md)
+> To edit, work on a copy, set `STUDIO_TRUSTED="1"` and restart the server. In the default profile this enables arbitrary Python with your local permissions. Even read-only calls can expose names, paths and screenshots. Other clients retain their own permissions. [Security guide](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/SECURITY.md)
 
 ## Examples
 
 ### Fix a floating object
 
-![Before and after the orange sphere is moved clear of the green block and onto the floor](docs/comparison.png)
+![Before and after the orange sphere is moved clear of the green block and onto the floor](https://raw.githubusercontent.com/HYEXE/blender-studio-mcp/v1.0.0/docs/comparison.png)
 
-The [placement example](examples/placement.py) creates the two meshes, checks contact, limits the move to 0.75 scene units and returns a before-and-after image. Run it in a fresh scene with `execute(action="sdk", code=...)`. Use `apply=False` to inspect a proposed correction before keeping it.
+The [placement example](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/examples/placement.py) creates the two meshes, checks contact, limits the move to 0.75 scene units and returns a before-and-after image. Run it in a fresh scene with `execute(action="sdk", code=...)`. Use `apply=False` to inspect a proposed correction before keeping it.
 
 ### Make a shelf in one call
 
@@ -131,13 +136,13 @@ In a trusted `full` or `guided` session, send this input to `execute`. Check the
 
 | `STUDIO_PROFILE` | Best for | Starting point |
 | --- | --- | --- |
-| `full` (default) | Python, SDK, document search and viewport review | [Build a desk](examples/desk.py) |
-| `guided` | Preflight and typed editing steps | [Batch operations](docs/phase-7.md) |
-| `production` | Grouped SDK search, animation and verified GLB export | [Delivery walkthrough](docs/phase-10.md) |
+| `full` (default) | Python, SDK, document search and viewport review | [Build a desk](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/examples/desk.py) |
+| `guided` | Preflight and typed editing steps | [Batch operations](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/docs/phase-7.md) |
+| `production` | Grouped SDK search, animation and verified GLB export | [Delivery walkthrough](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/docs/phase-10.md) |
 
-**Recover interrupted work.** Set `STUDIO_RECOVERY_DIR` to a private absolute directory before starting a trusted session. Run `blender-studio-recover SESSION_DIRECTORY --output NEW_FILE.blend` to restore a snapshot into a new file. Inspect the scene after a timeout before retrying. [Recovery limits](docs/phase-11.md)
+**Recover interrupted work.** Set `STUDIO_RECOVERY_DIR` to a private absolute directory before starting a trusted session. Run `blender-studio-recover SESSION_DIRECTORY --output NEW_FILE.blend` to restore a snapshot into a new file. Inspect the scene after a timeout before retrying. [Recovery limits](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/docs/phase-11.md)
 
-**Check animation exports.** The delivery helper opens the GLB in a fresh Blender process and compares the clip, timing and marker positions. Check the result in your target engine too. [Engine checks](docs/engines.md)
+**Check animation exports.** The delivery helper opens the GLB in a fresh Blender process and compares the clip, timing and marker positions. Check the result in your target engine too. [Engine checks](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/docs/engines.md)
 
 ## Benchmarks
 
@@ -149,12 +154,14 @@ In a local test, each setup ran the same four briefs three times each, covering 
 | Studio RC1 | 12/12 | 429.08 s | 125.10 s | 7,124,449 |
 | Studio RC2 | 12/12 | 411.64 s | 136.18 s | 6,558,007 |
 
-Independent Codex sessions requested GPT-6.3 Astra with high reasoning effort. Totals include cached input. Concurrent runs shared a machine and only RC2 enabled recovery. The checks measure technical completion. Visual quality, billing and performance on other tasks can differ. [Method and reproduction](benchmarks/README.md#phase-11--four-domain-release-comparison)
+Independent Codex sessions requested GPT-6.3 Astra with high reasoning effort. Totals include cached input. Concurrent runs shared a machine and only RC2 enabled recovery. The checks measure technical completion. Visual quality, billing and performance on other tasks can differ. [Method and reproduction](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/benchmarks/README.md#phase-11--four-domain-release-comparison)
 
 ## Contributing
 
-Start with the [contributor guide](CONTRIBUTING.md). A small reproducible scene, the profile and the first unexpected result help us investigate. [Report a bug](https://github.com/HYEXE/blender-studio-mcp/issues/new/choose) · [Changelog](CHANGELOG.md) · [Release checks](docs/release.md)
+Start with the [contributor guide](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/CONTRIBUTING.md). A small reproducible scene, the profile and the first unexpected result help us investigate. [Report a bug](https://github.com/HYEXE/blender-studio-mcp/issues/new/choose) · [Changelog](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/CHANGELOG.md) · [Release checks](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/docs/release.md)
 
 ## License
 
-The MCP server and Blender Studio SDK are free software under the [GNU General Public License, version 3 or later](LICENSE) (`GPL-3.0-or-later`). Blender and the upstream MCP server are installed separately. See [third-party notices](THIRD_PARTY.md).
+The MCP server and Blender Studio SDK are free software under the [GNU General Public License, version 3 or later](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/LICENSE) (`GPL-3.0-or-later`). Blender and the upstream MCP server are installed separately. See [third-party notices](https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.0/THIRD_PARTY.md).
+
+<!-- mcp-name: io.github.HYEXE/blender-studio-mcp -->

@@ -1,13 +1,13 @@
 [project]
 name = "blender-studio-mcp"
-version = "1.0.0rc2"
+version = "1.0.0"
 description = "Three-tool stdio frontend for Blender MCP"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 keywords = ["blender", "mcp", "3d", "animation"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Multimedia :: Graphics :: 3D Modeling",

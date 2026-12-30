@@ -1,6 +1,8 @@
 # Blender Studio MCP
 
-Blender 작업을 검색하고 실행하고 확인하는 독립 로컬 MCP 서버입니다. 1.0.0rc2는 세 도구와 17개 SDK 모듈, 59개 함수를 제공합니다. 서버와 SDK는 [GPL-3.0-or-later](LICENSE)로 제공됩니다. Blender Foundation 및 Blender Studio와 무관한 독립 프로젝트입니다.
+[1.0.0 비동기 촬영과 미리보기](docs/phase-15.md) · [영역 보정](docs/phase-14.md) · [이미지 대조 실험](benchmarks/README.md#image-transport-control)
+
+Blender 작업을 검색하고 실행하고 확인하는 독립 로컬 MCP 서버입니다. 1.0.0은 세 도구와 19개 SDK 모듈, 72개 함수를 제공합니다. [제품 촬영 SDK](docs/phase-12.md)와 [반복 부품·촬영 자동화](docs/phase-13.md)는 1.0.0에 포함됩니다. 서버와 SDK는 [GPL-3.0-or-later](LICENSE)로 제공됩니다. Blender Foundation 및 Blender Studio와 무관한 독립 프로젝트입니다.
 
 [RC2 중단 복구와 실행 한도](docs/phase-11.md) · [1.0 후보 사용법](docs/phase-10.md) · [English](README.md) · [기여 가이드](CONTRIBUTING.md) · [안전한 사용](SECURITY.md) · [벤치마크](benchmarks/README.md)
 
@@ -17,15 +19,19 @@ Blender 작업을 검색하고 실행하고 확인하는 독립 로컬 MCP 서�
 ## 빠른 시작
 
 1. [Blender Lab MCP](https://www.blender.org/lab/mcp-server/)와 애드온을 별도 설치하고 빈 테스트 씬에서 로컬 브리지를 시작합니다.
-2. 아래 명령으로 전용 환경을 준비합니다. 같은 이름의 다른 프로젝트가 있으므로 이 저장소와 실행 파일의 절대 경로를 확인하세요.
+2. [uv](https://docs.astral.sh/uv/)를 준비하세요. [PyPI 1.0.0](https://pypi.org/project/blender-studio-mcp/1.0.0/)에 연결된 저장소가 HYEXE/blender-studio-mcp인지 확인하고 사용하는 클라이언트 명령 하나만 실행하세요.
 
 ```sh
-git clone --branch v1.0.0rc2 --depth 1 https://github.com/HYEXE/blender-studio-mcp.git
-cd blender-studio-mcp
-uv sync --locked
+uvx blender-studio-mcp@1.0.0 setup --client codex
+# Claude Code 사용 시
+uvx blender-studio-mcp@1.0.0 setup --client claude
 ```
 
-3. 아래 클라이언트 연결 예시를 적용하고 읽기 전용으로 시작합니다. “현재 장면의 오브젝트와 카메라를 정리해 줘. 장면은 변경하지 마.”라고 요청해 보세요.
+설치 도구가 실행 경로를 찾아 사용자 설정에 읽기 전용 `blender-studio`를 추가합니다. 미리 보려면 `--dry-run`을 붙이세요. 다른 클라이언트는 `--client json`으로 설정을 출력하세요. 자동 탐색이 실패하면 `STUDIO_BACKEND`와 `BLENDER_PATH`를 지정하세요.
+
+3. 클라이언트를 재시작하고 “현재 장면의 오브젝트와 카메라를 정리해 줘”라고 요청하세요. 연결에 문제가 있으면 `uvx blender-studio-mcp@1.0.0 doctor --live`로 확인하세요.
+
+PyPI 게시 전 또는 소스 사용 시 저장소에서 `uv sync --locked` 후 `uv run --locked blender-studio-mcp setup --local --client codex`를 실행하세요. 이 경우 가상 환경을 유지하세요.
 
 ## 실행 준비
 

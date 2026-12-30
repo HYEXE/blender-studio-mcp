@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.0
+
+- Added read-only Codex and Claude Code setup, JSON export, executable discovery and a doctor subcommand.
+- Added private two-view background deliveries with job IDs, reconnectable receipts, concurrency control and cancellation.
+- Reuse the current Render Result for exposure choices. Existing callers can still set correct=False.
+- Added cropped previews and reuse of the last valid preview. The new preview defaults are width 480 and 4 samples. Specify width 640 and 5 samples for the RC5 defaults.
+- Added real Blender tests for interrupted clients and render cache invalidation, and paired manual/automatic exposure experiments.
+
+## 1.0.0rc5 (unreleased)
+
+- Added bounded preview extraction, duplicate suppression, result limits and optional scene field changes to production / asset.
+- Added region-aware photo review and exposure selection, plus less regular leather and rubber grain.
+- Added a separate single-tool image transport control and paired exposure checks.
+
+## 1.0.0rc4 (unreleased)
+
+- Added material and object preflight, linked radial arrays, shared finishes with directional scratches, paired camera setup and conditional exposure correction.
+- Switched ring geometry and image sampling to Blender-side array operations.
+- Added five product briefs, Blender callback timing and session reconciliation.
+
+## 1.0.0rc3 (unreleased)
+
+- Added machined rings, coated lenses, six procedural surface presets and product-scale camera and area-light placement.
+- Added geometric review, bounded exposure correction and paired Cycles render delivery with an editable scene.
+- Added an independent three-arm camera benchmark and a worked lens example.
+
 ## 1.0.0rc2
 
 - Added opt-in rolling Blender snapshots, recovery to a separate file and a per-session execution cap.

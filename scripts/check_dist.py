@@ -15,6 +15,7 @@ VERSION = PROJECT["version"]
 LICENSE = "GPL-3.0-or-later"
 DIST_INFO = f"blender_studio_mcp-{VERSION}.dist-info"
 ALLOWED_ROOT = {
+    "server.json",
     "CONTRIBUTING.md",
     "README.md",
     "README.en.md",
@@ -127,6 +128,7 @@ def inspect(folder):
             validate(path, t.extractfile(member).read(), wheel=False)
             found.add(path)
         required = {"src/" + name for name in sources} | {
+            "server.json",
             "README.en.md",
             "README.ko.md",
             "CONTRIBUTING.md",

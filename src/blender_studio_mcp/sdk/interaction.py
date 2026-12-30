@@ -236,63 +236,152 @@ def reach(upper, lower, shoulder, hand, pole, first, last):
     return {"lengths": lengths, "frames": last - first + 1}
 
 
-def preview(frame, *, width=640, samples=5):
-    """Return an inline camera preview as result and restore time, path and render settings. 카메라 미리보기
+def _preview_cache():
+    # Each SDK call reloads this module. Keep a single bounded cache per open file.
+    namespace = bpy.app.driver_namespace
+    key = "_studio_preview_v1"
+    cache = namespace.get(key)
+    if cache is None:
+        cache = {}
+        namespace[key] = cache
+
+        def invalidate(*_args):
+            cache.clear()
+
+        bpy.app.handlers.depsgraph_update_post.append(invalidate)
+    return cache
+
+
+def _preview_key(scene, frame, width, samples, region):
+    r = scene.render
+    v = scene.view_settings
+    cam = scene.camera
+    return (
+        scene.session_uid,
+        bpy.context.view_layer.name,
+        cam.session_uid,
+        frame,
+        width,
+        samples,
+        region,
+        r.resolution_x,
+        r.resolution_y,
+        r.pixel_aspect_x,
+        r.pixel_aspect_y,
+        r.engine,
+        r.film_transparent,
+        scene.cycles.seed,
+        scene.cycles.use_denoising,
+        v.view_transform,
+        v.look,
+        v.exposure,
+        v.gamma,
+        r.use_border,
+        r.use_crop_to_border,
+        r.border_min_x,
+        r.border_min_y,
+        r.border_max_x,
+        r.border_max_y,
+    )
+
+
+def _preview_bytes(path):
+    if path.stat().st_size <= 750000:
+        return path.read_bytes()
+    # Scale the saved image, not the scene. No second Cycles render.
+    image = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        w, h = image.size
+        factor = min(0.95, (340000 / (w * h * 4)) ** 0.5)
+        image.scale(max(1, int(w * factor)), max(1, int(h * factor)))
+        small = path.with_name("small.png")
+        image.filepath_raw = str(small)
+        image.file_format = "PNG"
+        image.save()
+        if small.stat().st_size > 750000:
+            raise ValueError("Preview too large. Reduce width")
+        return small.read_bytes()
+    finally:
+        bpy.data.images.remove(image)
+
+
+def preview(frame, *, width=480, samples=4, region=None, reuse=True):
+    """Return one cached preview. Optional normalized lower-left xywh region crops the render. Set reuse=False to refresh. 카메라 미리보기
     Example: result = interaction.preview(24)"""
+    from .photo import _region
+
     if (
         type(frame) != int
         or type(width) != int
         or type(samples) != int
+        or type(reuse) != bool
         or not 128 <= width <= 960
         or not 1 <= samples <= 32
     ):
         raise ValueError("Use integer frame, width 128..960 and samples 1..32")
-    with _time() as scene, TemporaryDirectory() as tmp:
-        r = scene.render
-        if not scene.camera:
-            raise ValueError("Set the scene camera")
-        path = Path(tmp) / "shot.png"
-        saved = (
-            r.filepath,
-            r.resolution_percentage,
-            r.image_settings.media_type,
-            r.image_settings.file_format,
-            scene.cycles.samples,
-            r.use_file_extension,
+    if region is not None:
+        region = _region(region)
+    scene = bpy.context.scene
+    if not scene.camera:
+        raise ValueError("Set the scene camera")
+    bpy.context.view_layer.update()
+    cache = _preview_cache()
+    key = _preview_key(scene, frame, width, samples, region)
+    if reuse and key in cache:
+        return {"frame": frame, "cached": True, "_studio_png": cache[key]}
+    r = scene.render
+    saved = [
+        (r, x, getattr(r, x))
+        for x in (
+            "filepath",
+            "resolution_percentage",
+            "use_file_extension",
+            "use_border",
+            "use_crop_to_border",
+            "border_min_x",
+            "border_max_x",
+            "border_min_y",
+            "border_max_y",
         )
+    ]
+    saved.extend(
+        [
+            (scene.cycles, "samples", scene.cycles.samples),
+            (r.image_settings, "media_type", r.image_settings.media_type),
+            (r.image_settings, "file_format", r.image_settings.file_format),
+        ]
+    )
+    with _time(), TemporaryDirectory() as tmp:
+        path = Path(tmp) / "shot.png"
         try:
-            scene.frame_set(frame)
+            if scene.frame_current != frame or scene.frame_subframe:
+                scene.frame_set(frame)
             r.image_settings.media_type = "IMAGE"
             r.image_settings.file_format = "PNG"
             r.resolution_percentage = max(1, round(100 * width / r.resolution_x))
+            if region:
+                x, y, w, h = region
+                r.use_border = True
+                r.use_crop_to_border = True
+                r.border_min_x = r.border_min_y = 0
+                r.border_max_x = x + w
+                r.border_max_y = y + h
+                r.border_min_x = x
+                r.border_min_y = y
             r.use_file_extension = True
             r.filepath = str(path)
             scene.cycles.samples = samples
-            for _ in range(3):
-                if "FINISHED" not in bpy.ops.render.render(write_still=True):
-                    raise ValueError("Preview render cancelled")
-                size = path.stat().st_size
-                if size <= 750000:
-                    break
-                smaller = int(r.resolution_percentage * (650000 / size) ** 0.5)
-                if smaller < 1:
-                    raise ValueError("Preview too large. Reduce width")
-                r.resolution_percentage = smaller
-            else:
-                raise ValueError("Preview too large. Reduce width")
-            return {
-                "frame": frame,
-                "_studio_png": base64.b64encode(path.read_bytes()).decode("ascii"),
-            }
+            if "FINISHED" not in bpy.ops.render.render(write_still=True):
+                raise ValueError("Preview render cancelled")
+            encoded = base64.b64encode(_preview_bytes(path)).decode("ascii")
         finally:
-            (
-                r.filepath,
-                r.resolution_percentage,
-                r.image_settings.media_type,
-                r.image_settings.file_format,
-                scene.cycles.samples,
-                r.use_file_extension,
-            ) = saved
+            r.border_min_x = r.border_min_y = 0
+            for owner, attr, value in reversed(saved):
+                setattr(owner, attr, value)
+    bpy.context.view_layer.update()
+    cache.clear()
+    cache[_preview_key(scene, frame, width, samples, region)] = encoded
+    return {"frame": frame, "cached": False, "_studio_png": encoded}
 
 
 def export_scene(path):

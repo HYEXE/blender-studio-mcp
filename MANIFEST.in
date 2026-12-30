@@ -1,4 +1,4 @@
-include LICENSE CONTRIBUTING.md README.ko.md README.en.md README.md SECURITY.md CHANGELOG.md THIRD_PARTY.md uv.lock
+include server.json LICENSE CONTRIBUTING.md README.ko.md README.en.md README.md SECURITY.md CHANGELOG.md THIRD_PARTY.md uv.lock
 recursive-include src/blender_studio_mcp *.py
 recursive-include tests *.py
 recursive-include examples *.py

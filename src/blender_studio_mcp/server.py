@@ -23,7 +23,10 @@ from pydantic import ValidationError
 
 from . import guided, production
 from .bridge import execute_local
-from .catalog import sdk_hits, take_preview
+from .catalog import sdk_hits, sdk_script, take_preview
+from .discovery import backend_command, blender_command
+from .jobs import Jobs
+from .previews import PreviewPolicy
 from .recovery import Journal
 from .routes import (
     DOCS,
@@ -39,13 +42,6 @@ from .routes import (
 from .sheets import contact_sheet
 
 
-def backend_command() -> str:
-    configured = os.environ.get("STUDIO_BACKEND")
-    if configured:
-        return configured
-    return shutil.which("blender-mcp") or str(Path.home() / ".local/bin/blender-mcp")
-
-
 @asynccontextmanager
 async def backend():
     port = int(os.environ.get("BLENDER_MCP_PORT", "9876"))
@@ -56,8 +52,8 @@ async def backend():
         "BLENDER_MCP_PORT": str(port),
         "PYTHONDONTWRITEBYTECODE": "1",
     }
-    if os.environ.get("BLENDER_PATH"):
-        env["BLENDER_PATH"] = os.environ["BLENDER_PATH"]
+    if (binary := blender_command()) != "blender":
+        env["BLENDER_PATH"] = binary
     params = StdioServerParameters(command=backend_command(), env=env)
     async with stdio_client(params) as streams, ClientSession(*streams) as session:
         await session.initialize()
@@ -265,6 +261,7 @@ class Studio:
         task=None,
         journal=None,
         max_executions=0,
+        jobs=None,
     ):
         self.session = session
         self.trusted = trusted
@@ -279,11 +276,14 @@ class Studio:
         self.max_executions = max_executions
         self.executions = 0
         self.task = task
+        self.jobs = jobs if task == "asset" and trusted else None
+        self.previews = PreviewPolicy()
+        self.last_scene = None
         self.validators = VALIDATORS
         if task is not None:
             self.validators = {
                 t.name: Draft202012Validator(t.inputSchema)
-                for t in production.inventory(task, trusted)
+                for t in production.inventory(task, trusted, jobs=self.jobs is not None)
             }
         if guided_only:
             self.validators = {**VALIDATORS, "execute": Draft202012Validator(guided.schema())}
@@ -353,15 +353,17 @@ class Studio:
                 raise ValueError(
                     f"Invalid {location}: {issue.validator} constraint. Check required fields and remove extras."
                 )
-            return await self.dispatch(name, args)
+            reply = await self.dispatch(name, args)
+            if self.task == "asset" and name in ("execute", "observe"):
+                reply = self.previews.apply(reply, compact=True)
+            return reply
         except (
             ValidationError,
             ValueError,
             TypeError,
             RuntimeError,
             PermissionError,
-            ConnectionError,
-            TimeoutError,
+            OSError,
         ) as exc:
             if isinstance(exc, PermissionError):
                 hint = "This session is read-only. Do not retry a write."
@@ -392,6 +394,40 @@ class Studio:
                 isError=True, content=[types.TextContent(type="text", text=error + " " + hint)]
             )
 
+    async def _snapshot(self, path, options):
+        if self.max_executions and self.executions >= self.max_executions:
+            raise RuntimeError("Session execution limit reached. No request sent.")
+        code = f"""
+import bpy
+from pathlib import Path
+scene=bpy.context.scene
+for name in ({options["hero"]!r},{options["macro"]!r}):
+    if name not in scene.objects or scene.objects[name].type!='CAMERA':
+        raise ValueError('Missing delivery camera')
+if any(p and not Path(p).is_absolute() for p in bpy.utils.blend_paths(packed=False)):
+    raise ValueError('Pack relative assets before background delivery')
+result=studio.assembly.checkpoint({str(path)!r})
+"""
+        self.executions += 1
+        info = await self._save(sdk_script(code))
+        if path.is_symlink() or not path.is_file() or path.stat().st_size != info.get("bytes"):
+            raise ValueError("Incomplete job snapshot")
+
+    async def _job(self, name, args):
+        if not self.jobs:
+            raise ValueError("Background delivery requires trusted asset mode and STUDIO_JOB_DIR")
+        fields = set(args)
+        if name == "observe" and "job_id" in fields and fields <= {"job_id", "wait_seconds"}:
+            return output(await self.jobs.wait(args["job_id"], args.get("wait_seconds", 0)))
+        if name == "execute" and fields == {"cancel_job"}:
+            return output(self.jobs.cancel(args["cancel_job"]))
+        if name == "execute" and fields == {"job_id", "delivery"}:
+            async with self.lock:
+                return output(
+                    await self.jobs.submit(args["job_id"], args["delivery"], self._snapshot)
+                )
+        raise ValueError("Use either a delivery job, a status query or a cancellation alone")
+
     async def dispatch(self, name: str, args: dict) -> types.CallToolResult:
         if name not in TOOLS:
             raise ValueError("Unknown Studio tool")
@@ -401,7 +437,14 @@ class Studio:
             and (set(args) - {"steps", "preflight"} or not args.get("steps"))
         ):
             raise ValueError("Guided mode allows only SDK steps")
+        if self.task is not None and set(args).intersection(
+            {"job_id", "delivery", "cancel_job", "wait_seconds"}
+        ):
+            return await self._job(name, args)
+        if self.task is not None and name == "execute" and not args.get("code"):
+            raise ValueError("Supply code or a delivery job")
         if self.task is not None:
+            delta = name == "observe" and args.get("changes", False)
             args = production.route(name, args, self.trusted)
         req = TOOLS[name].model_validate(args)
         async with self.lock:
@@ -433,6 +476,20 @@ class Studio:
                 data = summary(check(reply, nested=not req.blend_file))
                 if req.kind in ("thumbnail", "render"):
                     return render_reply(data, params["output_path"])
+                if self.task == "asset" and req.kind == "scene":
+                    previous = self.last_scene
+                    self.last_scene = data
+                    if delta and previous is not None:
+                        return output(
+                            {
+                                "changed": {
+                                    k: v
+                                    for k, v in data.items()
+                                    if previous.get(k) != v or k not in previous
+                                },
+                                "removed": sorted(previous.keys() - data.keys()),
+                            }
+                        )
                 return output(data)
             raise TypeError("Unsupported input")
 
@@ -446,8 +503,8 @@ async def serve():
     task = os.environ.get("STUDIO_TASK", "asset") if profile == "production" else None
     server = Server(
         "blender-studio-mcp",
-        version="1.0.0rc2",
-        instructions="Inspect with observe({}) first. Search plan once. Batch related edits in trusted SDK Python with a dict result. Use delivery.bundle for a verified animated scene export; include moving object names as markers. Never overwrite or replay uncertain edits."
+        version="1.0.0",
+        instructions="Inspect with observe({}) first. Batch edits. Default product.deliver(path) checks and corrects exposure without extra Cycles passes. Use delivery.bundle for animation. Return small dicts, no base64. Never replay uncertain edits."
         if task is not None
         else guided.GUIDE
         + (" Trusted steps enabled." if trusted else " Read-only. Writes and renders disabled.")
@@ -469,7 +526,7 @@ async def serve():
     @server.list_tools()
     async def list_tools():
         if task is not None:
-            return production.inventory(task, trusted)
+            return production.inventory(task, trusted, jobs=studio.jobs is not None)
         return [
             types.Tool(
                 name=name,
@@ -499,10 +556,15 @@ async def serve():
             if trusted and directory
             else None
         )
+        job_root = os.environ.get("STUDIO_JOB_DIR")
+        jobs = (
+            Jobs(job_root, blender_command()) if task == "asset" and trusted and job_root else None
+        )
         studio = Studio(
             session,
             trusted,
             direct_port=port,
+            jobs=jobs,
             guided_only=restricted,
             task=task,
             journal=journal,
@@ -514,6 +576,19 @@ async def serve():
 
 
 def main():
+    import sys
+
+    if sys.argv[1:2] == ["doctor"]:
+        from .doctor import main as doctor
+
+        return doctor(sys.argv[2:])
+    if sys.argv[1:2] == ["setup"]:
+        from .setup_client import main as setup
+
+        return setup(sys.argv[2:])
+    if sys.argv[1:] in (["--help"], ["-h"]):
+        print("blender-studio-mcp [doctor [--live] | setup --client {codex,claude,json}]")
+        return
     asyncio.run(serve())
 
 
