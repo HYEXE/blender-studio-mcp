@@ -26,6 +26,7 @@ const thumbs = works.map(([file], i) => {
 function show(i) {
   index = (i + works.length) % works.length;
   const work = works[index];
+  $("#open3d").style.display = index === 3 ? "none" : "";
   const title = work[ko ? 2 : 1];
   const description = work[ko ? 4 : 3];
   $('#art').src = work[0] + '.png';
@@ -104,3 +105,60 @@ for (const button of document.querySelectorAll('#language button')) {
   };
 }
 language(ko);
+
+const viewer = $('#viewer');
+const canvas = $('#orbit');
+const modelButtons = Array.from(viewer.querySelectorAll('[data-model]'));
+let engine;
+let requestId = 0;
+function viewerUnavailable() {
+  $('#load3d').textContent = choose(
+    '3D could not load. Check WebGL and your connection, or close this window to view the renders.',
+    '3D를 불러오지 못했습니다. WebGL과 연결 상태를 확인하거나 창을 닫아 렌더를 보세요.'
+  );
+}
+async function openModel(name) {
+  const id = ++requestId;
+  viewer.dataset.current = name;
+  for (const button of modelButtons) button.setAttribute('aria-pressed', button.dataset.model === name);
+  $('#load3d').textContent = choose('Loading 3D model…', '3D 모델을 불러오는 중…');
+  try {
+    const {createViewer} = await import('./viewer.bundle.js');
+    if (id !== requestId) return;
+    engine ??= createViewer(canvas);
+    const object = await engine.load(name);
+    if (id !== requestId || !viewer.open) return;
+    engine.display(object);
+    canvas.ariaLabel = name === 'desk' ? choose('Oak desk', '오크 책상') : 'AVERA R3';
+    $('#load3d').textContent = '';
+    canvas.focus({preventScroll:true});
+  } catch (error) {
+    if (id === requestId) viewerUnavailable();
+    console.error(error);
+  }
+}
+$('#open3d').onclick = () => {
+  $('#exit3d').ariaLabel = choose('Close', '닫기');
+  $('#plus').ariaLabel = choose('Zoom in', '확대');
+  $('#minus').ariaLabel = choose('Zoom out', '축소');
+  viewer.showModal();
+  openModel(index === 0 ? 'avera' : 'desk');
+};
+for (const button of modelButtons) button.onclick = () => openModel(button.dataset.model);
+$('#exit3d').onclick = () => viewer.close();
+viewer.onclose = () => { ++requestId; };
+viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+canvas.addEventListener('webglcontextlost', viewerUnavailable);
+canvas.addEventListener('webglcontextrestored', () => {
+  if (viewer.open) openModel(viewer.dataset.current);
+});
+$('#plus').onclick = () => engine.zoom(.8);
+$('#minus').onclick = () => engine.zoom(1.25);
+$('#home3d').onclick = () => engine.reset();
+
+// A direct link opens the selected model without changing the default gallery.
+const initialModel = new URLSearchParams(location.search).get('model');
+if (initialModel === 'avera' || initialModel === 'desk') {
+  show(initialModel === 'desk' ? 1 : 0);
+  $('#open3d').click();
+}

@@ -39,7 +39,8 @@
 </details>
 </section>
 <section class="gallery" aria-label="Blender renders">
-<button id="expand" aria-label="Enlarge"><img id="art" src="avera.png" fetchpriority="high" alt="AVERA R3"><svg viewBox="0 0 24 24"><path d="M14 3h7v7m0-7-8 8M3 14v7h7m-7 0 8-8"/></svg></button>
+<div class="preview"><button id="expand" aria-label="Enlarge"><img id="art" src="avera.png" fetchpriority="high" alt="AVERA R3"><svg viewBox="0 0 24 24"><path d="M14 3h7v7m0-7-8 8M3 14v7h7m-7 0 8-8"/></svg></button>
+<button id="open3d" aria-haspopup="dialog"><img src="cube.svg" width="21" height="21" alt=""><span data-ko="3D로 보기">View in 3D</span></button></div>
 <div class="caption"><div aria-live="polite"><h2 id="title">AVERA R3</h2><div id="description"></div></div>
 <div class="arrows"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div></div>
 <div id="thumbs"></div>
@@ -50,5 +51,17 @@
 <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.HYEXE%2Fblender-studio-mcp/versions/1.0.1">MCP Registry</a>
 <small data-ko="독립 오픈소스 프로젝트 · GPL-3.0-or-later">Independent open source project · GPL-3.0-or-later</small></footer>
 <dialog aria-labelledby="modalTitle"><button id="close" aria-label="Close">×</button><img id="large" alt=""><div class="caption"><b id="modalTitle"></b><a id="source" target="_blank" rel="noopener"></a></div></dialog>
+<dialog id="viewer" aria-labelledby="viewer-title">
+<div class="viewbar"><h2 id="viewer-title">3D</h2>
+<button data-model="avera">AVERA R3</button><button data-model="desk" data-ko="오크 책상">Oak desk</button>
+<button id="exit3d" aria-label="Close">×</button></div>
+<div class="stage">
+<canvas tabindex="0" id="orbit"></canvas>
+<div id="load3d" role="status"></div>
+<div id="tools3d"><button id="minus">−</button><button id="plus">+</button><button id="home3d" data-ko="시점 초기화">Reset view</button></div>
+</div>
+<div class="viewhelp"><span data-ko="드래그로 회전 · 휠 또는 두 손가락으로 확대 및 축소">Drag to rotate · Scroll or pinch to zoom</span>
+<a href="viewer-licenses.txt" target="_blank" rel="noopener" data-ko="라이선스">Licenses</a></div>
+</dialog>
 </body>
 </html>

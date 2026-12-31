@@ -27,3 +27,9 @@ session-*/restore-*.json
 
 # Optional local delivery jobs
 studio-jobs/
+
+# Public web viewer assets only
+!site/avera.glb
+!site/desk.glb
+viewer/node_modules/
+site/viewer.bundle.js

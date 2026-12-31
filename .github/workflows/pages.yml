@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'viewer/**'
       - 'docs/*.png'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -22,6 +23,9 @@ jobs:
           persist-credentials: false
       - run: |
           node --check site/studio.js
+          npm ci --prefix viewer --ignore-scripts --no-audit --no-fund
+          viewer/node_modules/.bin/esbuild viewer/viewer.js --bundle --format=esm --minify --outfile=site/viewer.bundle.js
+          node viewer/check-models.mjs
           cp docs/{avera,desk,desk-sheet,comparison}.png site/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
