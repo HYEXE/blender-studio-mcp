@@ -1,25 +1,19 @@
 import {
-  Box3, Vector3, Scene, PerspectiveCamera, WebGLRenderer, PMREMGenerator,
-  ACESFilmicToneMapping, DirectionalLight, Spherical
+  Box3, Vector3, Scene, PerspectiveCamera, WebGLRenderer,
+  AgXToneMapping, DirectionalLight, Spherical
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { finish, studioProbe, surfaceMaps } from './studio.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // One WebGL context for both items. Draw only on input, model changes and resize.
 export function createViewer(canvas) {
   const renderer = new WebGLRenderer({canvas, antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMapping = AgXToneMapping;
   const scene = new Scene();
-  const room = new RoomEnvironment();
-  const generator = new PMREMGenerator(renderer);
-  scene.environment = generator.fromScene(room, 0.035).texture;
-  room.dispose();
-  generator.dispose();
-  const key = new DirectionalLight(0xfff6eb, 1.75);
-  key.position.set(3, 6, 4);
+  const key = new DirectionalLight(0xfff6eb, 1);
   scene.add(key);
   const camera = new PerspectiveCamera(32, 1, 0.01, 60);
   const controls = new OrbitControls(camera, canvas);
@@ -50,9 +44,11 @@ export function createViewer(canvas) {
   }
   new ResizeObserver(resize).observe(canvas);
   function reset() {
-    const desk = model === models.get('desk');
-    const distance = (desk ? 3.78 : 3.48) * Math.max(1, 1.24/camera.aspect);
-    camera.position.setFromSpherical(new Spherical(distance, desk ? 1.13 : 1.24, desk ? .45 : -.39));
+    const desk = model.desk;
+    const distance = (desk ? 6.65 : 4.94) * Math.max(1, 1.24/camera.aspect);
+    camera.fov = desk ? 18.5 : 22;
+    camera.updateProjectionMatrix();
+    camera.position.setFromSpherical(new Spherical(distance, desk ? 1.13 : 1.225, desk ? .46 : -.405));
     controls.update();
     draw();
   }
@@ -72,28 +68,37 @@ export function createViewer(canvas) {
       controls.update();
     }
   };
-  async function load(name) {
-    if (models.has(name)) return models.get(name);
-    const {scene: object} = await loader.loadAsync(name + '.glb');
-    // The compact GLBs have no UV tangent basis for anisotropic shading.
-    object.traverse(part => {
-      if (part.material?.anisotropy) part.material.anisotropy = 0;
-    });
+  async function prepare(name) {
+    const desk = name === 'desk';
+    const [{scene: object}, maps] = await Promise.all([
+      loader.loadAsync(name + '.glb'), surfaceMaps(desk)
+    ]);
+
     const box = new Box3().setFromObject(object, true);
     const scale = 2 / box.getSize(new Vector3()).x;
     object.scale.setScalar(scale);
     object.position.copy(box.getCenter(new Vector3())).multiplyScalar(-scale);
-    models.set(name, object);
-    return object;
+    const probe = studioProbe(renderer, desk);
+    const floor = finish(object, desk, maps, (box.max.y - box.min.y) * scale, probe);
+    return {object, floor, desk, probe};
   }
-  function display(object) {
-    if (model) scene.remove(model);
-    model = object;
-    scene.add(model);
-    const desk = model === models.get("desk");
-    scene.environmentRotation.y = desk ? 0 : 1.05;
-    scene.environmentIntensity = desk ? 1 : .62;
-    renderer.toneMappingExposure = desk ? .73 : 1.05;
+  function load(name) {
+    if (!models.has(name)) {
+      models.set(name, prepare(name).catch(error => {
+        models.delete(name);
+        throw error;
+      }));
+    }
+    return models.get(name);
+  }
+  function display(next) {
+    if (model) scene.remove(model.object, model.floor);
+    model = next;
+    scene.add(model.object, model.floor);
+    scene.environment = model.probe;
+    key.position.set(-.5,.75,.5);
+    key.intensity = model.desk ? 1.4 : .48;
+    renderer.toneMappingExposure = model.desk ? 1.8 : 1.64;
     resize();
     reset();
   }

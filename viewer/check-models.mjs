@@ -16,3 +16,12 @@ for (const name of ['avera', 'desk']) {
   assert.doesNotMatch(json, /"uri"\s*:|\/Users\/|\.blend\b/);
   console.log(name, glb.length, 'bytes');
 }
+
+// The Cycles bakes are loaded independently of the GLBs. Catch missing or
+// accidentally uncompressed files before the Pages artifact is uploaded.
+for (const map of ['leather', 'satin', 'oak', 'avera-contact', 'desk-contact', 'top-contact']) {
+  const data = readFileSync(new URL('../site/' + map + '.webp', import.meta.url));
+  assert.equal(data.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(data.toString('ascii', 8, 12), 'WEBP');
+  assert.equal(data.readUInt32LE(4) + 8, data.length);
+}
