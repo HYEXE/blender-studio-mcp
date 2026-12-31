@@ -112,12 +112,14 @@ const modelButtons = Array.from(viewer.querySelectorAll('[data-model]'));
 let engine;
 let requestId = 0;
 function viewerUnavailable() {
+  engine?.suspend();
   $('#load3d').textContent = choose(
     '3D could not load. Check WebGL and your connection, or close this window to view the renders.',
     '3D를 불러오지 못했습니다. WebGL과 연결 상태를 확인하거나 창을 닫아 렌더를 보세요.'
   );
 }
 async function openModel(name) {
+  engine?.suspend();
   const id = ++requestId;
   viewer.dataset.current = name;
   for (const button of modelButtons) button.setAttribute('aria-pressed', button.dataset.model === name);
@@ -146,7 +148,7 @@ $('#open3d').onclick = () => {
 };
 for (const button of modelButtons) button.onclick = () => openModel(button.dataset.model);
 $('#exit3d').onclick = () => viewer.close();
-viewer.onclose = () => { ++requestId; };
+viewer.onclose = () => { ++requestId; engine?.suspend(); };
 viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
 canvas.addEventListener('webglcontextlost', viewerUnavailable);
 canvas.addEventListener('webglcontextrestored', () => {

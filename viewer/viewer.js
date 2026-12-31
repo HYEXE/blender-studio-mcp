@@ -1,10 +1,11 @@
+import { idleTracing } from './idle.js';
 import {
-  Box3, Vector3, Scene, PerspectiveCamera, WebGLRenderer,
+  Scene, PerspectiveCamera, WebGLRenderer,
   AgXToneMapping, DirectionalLight, Spherical
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { finish, studioProbe, surfaceMaps } from './studio.js';
+import { finish, normalizeModel, studioProbe, surfaceMaps } from './studio.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // One WebGL context for both items. Draw only on input, model changes and resize.
@@ -25,7 +26,11 @@ export function createViewer(canvas) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const models = new Map();
   let model, frame;
+  const tracing = idleTracing(canvas, camera, () => renderer.render(scene, camera));
+  controls.addEventListener('start', tracing.hold);
+  controls.addEventListener('end', tracing.release);
   function draw() {
+    tracing.changed();
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = null;
@@ -70,17 +75,18 @@ export function createViewer(canvas) {
   };
   async function prepare(name) {
     const desk = name === 'desk';
-    const [{scene: object}, maps] = await Promise.all([
-      loader.loadAsync(name + '.glb'), surfaceMaps(desk)
+    const [bytes, maps] = await Promise.all([
+      fetch(name + '.glb').then(response => {
+        if (!response.ok) throw Error('Model unavailable');
+        return response.arrayBuffer();
+      }), surfaceMaps(desk)
     ]);
+    const {scene:object} = await loader.parseAsync(bytes, '');
 
-    const box = new Box3().setFromObject(object, true);
-    const scale = 2 / box.getSize(new Vector3()).x;
-    object.scale.setScalar(scale);
-    object.position.copy(box.getCenter(new Vector3())).multiplyScalar(-scale);
+    const height = normalizeModel(object);
     const probe = studioProbe(renderer, desk);
-    const floor = finish(object, desk, maps, (box.max.y - box.min.y) * scale, probe);
-    return {object, floor, desk, probe};
+    const floor = finish(object, desk, maps, height, probe);
+    return {object, floor, desk, probe, bytes, maps: maps.slice(1,desk?2:3)};
   }
   function load(name) {
     if (!models.has(name)) {
@@ -94,6 +100,7 @@ export function createViewer(canvas) {
   function display(next) {
     if (model) scene.remove(model.object, model.floor);
     model = next;
+    tracing.attach(model);
     scene.add(model.object, model.floor);
     scene.environment = model.probe;
     key.position.set(-.5,.75,.5);
@@ -102,5 +109,5 @@ export function createViewer(canvas) {
     resize();
     reset();
   }
-  return { load, display, zoom, reset };
+  return { load, display, zoom, reset, suspend:tracing.suspend };
 }

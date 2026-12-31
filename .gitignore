@@ -33,3 +33,4 @@ studio-jobs/
 !site/desk.glb
 viewer/node_modules/
 site/viewer.bundle.js
+site/trace-worker.js

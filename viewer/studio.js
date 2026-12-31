@@ -1,11 +1,11 @@
 import {
-  Color, Scene, Mesh, MeshBasicMaterial, PlaneGeometry, PMREMGenerator,
+  Box3, Color, Scene, Mesh, MeshBasicMaterial, PlaneGeometry, PMREMGenerator,
   TextureLoader, MirroredRepeatWrapping, Float32BufferAttribute, Vector3
 } from 'three';
 
 // Softbox centers, sizes and tints from the original Blender sets, converted
 // to Y-up. Intensities are radiance for the reflection probe, not lamp watts.
-const cameraRig = [
+export const cameraRig = [
   [-145,197,105,212,126,0xfff6eb,6],
   [114,124,-95,160,36,0xddeeff,10],
   [190,15,88,48,167,0xffe4c8,6],
@@ -21,7 +21,7 @@ const cameraRig = [
   [206,100,274,130,23,0xf2f6ff,6],
   [165,5,239,75,5,0xf2f6ff,8]
 ];
-const deskRig = [
+export const deskRig = [
   [-250,391,309,360,360,0xfff6ef,6],
   [360,181,139,360,360,0xfff6ec,2.4],
   [100,391,-301,360,360,0xf0f6ff,5]
@@ -81,12 +81,44 @@ export async function surfaceMaps(desk) {
   return Promise.all(names.map(name => loader.loadAsync(name + '.webp')));
 }
 
+export function normalizeModel(object) {
+  const box = new Box3().setFromObject(object, true);
+  const scale = 2 / box.getSize(new Vector3()).x;
+  object.scale.setScalar(scale);
+  object.position.copy(box.getCenter(new Vector3())).multiplyScalar(-scale);
+  return (box.max.y - box.min.y) * scale;
+}
+
 export function finish(object, desk, maps, height, probe) {
   const [contact, grain, detail] = maps;
   for (const texture of desk ? [grain] : [grain,detail]) {
     texture.wrapS = texture.wrapT = MirroredRepeatWrapping;
     texture.anisotropy = 4;
   }
+  applyMaterials(object, grain, detail, probe, false);
+  // A top-facing transparent receiver disappears when looking up from below.
+  function receiver(map, y, opacity, width=4, depth=4) {
+    const plane = new Mesh(new PlaneGeometry(width,depth), new MeshBasicMaterial({
+      color:0x000000, transparent:true, alphaMap:map, opacity, depthWrite:false
+    }));
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = y;
+    plane.renderOrder = -1;
+    return plane;
+  }
+  const floor = receiver(contact, -height/2, desk ? .22 : .98);
+  if (desk) {
+    const top = receiver(detail, 0, .22, 2, .918);
+    detail.repeat.set(.5,.918/4);
+    detail.offset.set(.25,.5-.918/8+.0055/3.44);
+    floor.add(top);
+    top.rotation.x = 0;
+    top.position.set(0, .0055*2/1.72, .809*2/1.72+.001);
+  }
+  return floor;
+}
+
+export function applyMaterials(object, grain, detail, probe, tracing) {
   object.updateMatrixWorld(true);
   object.traverse(mesh => {
     if (!mesh.isMesh) return;
@@ -97,17 +129,19 @@ export function finish(object, desk, maps, height, probe) {
       if (m.name === 'Honey oak') m.color.setRGB(1.55,1.05,.98);
       else m.color.setRGB(.56,.31,.27);
       m.map = grain;
-      m.bumpMap = grain;
+      if (!tracing) m.bumpMap = grain;
       m.bumpScale = .045;
     } else if (m.name.startsWith('15 /')) {
       project(mesh, 'leather');
-      m.bumpMap = grain;
+      if (tracing) m.normalMap = grain;
+      else m.bumpMap = grain;
       m.bumpScale = 1.05;
       m.color.setRGB(.016,.014,.013);
       m.roughness = .55;
     } else if (/^0[1-4] /.test(m.name)) {
       project(mesh, 'metal');
-      m.bumpMap = detail;
+      if (tracing) m.normalMap = detail;
+      else m.bumpMap = detail;
       m.bumpScale = .07;
     } else if (m.name === 'Juniper') {
       m.color.setRGB(.002,.074,.063);
@@ -153,25 +187,4 @@ export function finish(object, desk, maps, height, probe) {
       }
     }
   });
-
-  // A top-facing transparent receiver disappears when looking up from below.
-  function receiver(map, y, opacity, width=4, depth=4) {
-    const plane = new Mesh(new PlaneGeometry(width,depth), new MeshBasicMaterial({
-      color:0x000000, transparent:true, alphaMap:map, opacity, depthWrite:false
-    }));
-    plane.rotation.x = -Math.PI / 2;
-    plane.position.y = y;
-    plane.renderOrder = -1;
-    return plane;
-  }
-  const floor = receiver(contact, -height/2, desk ? .22 : .98);
-  if (desk) {
-    const top = receiver(detail, 0, .22, 2, .918);
-    detail.repeat.set(.5,.918/4);
-    detail.offset.set(.25,.5-.918/8+.0055/3.44);
-    floor.add(top);
-    top.rotation.x = 0;
-    top.position.set(0, .0055*2/1.72, .809*2/1.72+.001);
-  }
-  return floor;
 }

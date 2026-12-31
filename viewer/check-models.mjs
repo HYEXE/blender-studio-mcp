@@ -1,3 +1,7 @@
+import { Box3, Vector3 } from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { expandGeometry } from "./trace-geometry.mjs";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -14,6 +18,21 @@ for (const name of ['avera', 'desk']) {
   assert.ok(model.extensionsRequired.includes('EXT_meshopt_compression'));
   assert.ok(!model.cameras && !model.animations && !model.extensions?.KHR_lights_punctual);
   assert.doesNotMatch(json, /"uri"\s*:|\/Users\/|\.blend\b/);
+  // Quantized positions must survive baking into the path tracer's world frame.
+  const {scene} = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.length), '');
+  const before = new Box3().setFromObject(scene, true);
+  expandGeometry(scene);
+  const baked = new Box3();
+  scene.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    const {position, normal} = mesh.geometry.attributes;
+    assert.ok(position.array instanceof Float32Array && normal.array instanceof Float32Array);
+    const transformed = position.clone().applyMatrix4(mesh.matrixWorld);
+    const point = new Vector3();
+    for (let i=0; i<transformed.count; i++) baked.expandByPoint(point.fromBufferAttribute(transformed,i));
+  });
+  assert.ok(!baked.isEmpty() && before.min.distanceTo(baked.min)<1e-5 && before.max.distanceTo(baked.max)<1e-5);
   console.log(name, glb.length, 'bytes');
 }
 
