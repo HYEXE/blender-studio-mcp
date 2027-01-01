@@ -1,64 +1,24 @@
 const $ = selector => document.querySelector(selector);
-const repo = 'https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/';
-const works = [
-  ['avera', 'AVERA R3', 'AVERA R3', '559 meshes · Cycles · RC2', '메시 559개 · Cycles · RC2', 'README.md'],
-  ['desk', 'Oak desk', '오크 책상', '32 parts · Cycles', '부품 32개 · Cycles', 'examples/desk.py'],
-  ['desk-sheet', 'Six views', '6방향 뷰', 'Desk · Contact sheet', '책상 · 시점별 비교', 'docs/phase-3.md'],
-  ['comparison', 'Placement repair', '배치 보정', 'Before and after · SDK', '보정 전후 비교 · SDK', 'examples/placement.py']
-];
-const modal = $('dialog');
-let index = 0;
-let ko = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('ko');
-let client = 'codex';
-const choose = (en, kr) => ko ? kr : en;
+const params = new URLSearchParams(location.search);
+let ko = (params.get('lang') || navigator.language).startsWith('ko');
+const choose = (en,kr) => ko ? kr : en;
+const translations = new Map(Array.from(document.querySelectorAll('[data-ko]'), el => [el,el.textContent]));
 const buttons = Array.from($('#clients').children);
-const thumbs = works.map(([file], i) => {
-  const button = document.createElement('button');
-  const img = new Image();
-  img.alt = '';
-  img.src = file + '.png';
-  button.append(img);
-  button.onclick = () => show(i);
-  $('#thumbs').append(button);
-  return button;
-});
-
-function show(i) {
-  index = (i + works.length) % works.length;
-  const work = works[index];
-  $("#open3d").style.display = index === 3 ? "none" : "";
-  const title = work[ko ? 2 : 1];
-  const description = work[ko ? 4 : 3];
-  $('#art').src = work[0] + '.png';
-  $('#art').style.objectFit = index ? 'contain' : 'cover';
-  $('#expand').style.background = index === 1 ? '#e1dcd8' : '#19252a';
-  $('#art').alt = title;
-  $('#title').textContent = title;
-  $('#description').textContent = description;
-  $('#expand').ariaLabel = choose('Enlarge ', '확대 · ') + title;
-  thumbs.forEach((button, n) => {
-    button.ariaLabel = works[n][ko ? 2 : 1];
-    button.setAttribute('aria-pressed', n === index);
-  });
-  if (modal.open) {
-    $('#large').src = $('#art').src;
-    $('#large').alt = title;
-    $('dialog b').textContent = title;
-    $('#source').href = repo + work[5];
-    $('#source').textContent = work[5].endsWith('.py') ? choose('Example code ↗','예제 코드 ↗') : choose('Details ↗','상세 설명 ↗');
-  }
+let client = 'codex';
+const slides = [
+  ['hero','AVERA R3','AVERA R3'], ['lens','Optics','광학 렌즈'],
+  ['dial','Shutter dial','셔터 다이얼'], ['back','Film door','필름 도어']
+];
+let slide = 0;
+function photograph(n) {
+  slide = (n + slides.length) % slides.length;
+  const [file,en,kr] = slides[slide];
+  $('#heroArt').src = file + '.webp';
+  $('#heroArt').alt = choose(en,kr);
+  $('#counter').textContent = '0' + (slide+1) + ' / 04　 —　 ' + choose(en,kr);
 }
-$('#prev').onclick = () => show(index - 1);
-$('#next').onclick = () => show(index + 1);
-$('#expand').onclick = () => { modal.showModal(); show(index); };
-$('#close').onclick = () => modal.close();
-modal.onclick = event => { if (event.target === modal) modal.close(); };
-document.addEventListener('keydown', event => {
-  if (!modal.open && !event.target.closest('.gallery')) return;
-  if (event.key === 'ArrowLeft') show(index - 1);
-  if (event.key === 'ArrowRight') show(index + 1);
-});
-
+$('#prev').onclick = () => photograph(slide-1);
+$('#next').onclick = () => photograph(slide+1);
 function selectClient(name) {
   client = name;
   buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.client === name));
@@ -83,84 +43,178 @@ $('#copy').onclick = async () => {
   clearTimeout(timer);
   timer = setTimeout(() => $('output').textContent = '', 2200);
 };
-const translations = Array.from(document.querySelectorAll('[data-ko]'), el => [el,el.textContent]);
+
+const chapters = [
+  ['AVERA R3','AVERA R3', $('#story').textContent, $('#story').dataset.ko],
+  ['Coated optics','렌즈 코팅','Watch the blue reflections travel across layers of optical glass as the viewing angle changes.','시점에 따라 렌즈 표면의 파란 반사광이 움직입니다. 금속 링 안쪽의 조리개도 살펴보세요.'],
+  ['Shutter dial','셔터 다이얼','Look down at the engraved speed dial, winding lever and accessory shoe on the satin chrome plate.','위에서 내려다보면 새틴 크롬 상판 위에 셔터 속도 눈금, 필름 감기 레버와 액세서리 슈가 보입니다.'],
+  ['Film door','필름 도어','Turn the camera around to see the rear finder and the pebbled leather wrapping the film door.','카메라 뒷면의 뷰파인더와 필름 도어를 감싼 가죽의 오돌토돌한 질감을 확인하세요.'],
+  ['Your angle','원하는 각도로','Drag to find a view. Stop moving to let the path tracer refine the light and reflections.','직접 돌려 원하는 구도를 찾아보세요. 손을 놓으면 패스 트레이싱이 빛과 반사 표현을 다듬습니다.']
+];
+let chapter = 0;
+function describe(i) {
+  chapter = i;
+  const [en,kr,copy,translated] = chapters[i];
+  $('#chapter').textContent = choose(en,kr);
+  $('#story').textContent = choose(copy,translated);
+}
+const viewer = $('#viewer');
+const canvas = $('#orbit');
 function language(korean) {
   ko = korean;
   document.documentElement.lang = ko ? 'ko' : 'en';
-  for (const [el,en] of translations) el.textContent = choose(en,el.dataset.ko);
+  for (const [el,en] of translations) el.textContent = el.dataset.failed
+    ? choose('Showing the Cycles render. 3D is unavailable.','3D를 불러오지 못해 Cycles 렌더를 표시합니다.')
+    : choose(en,el.dataset.ko);
   for (const el of document.querySelectorAll('.instructions')) el.hidden = el.lang !== document.documentElement.lang;
   for (const el of document.querySelectorAll('#language button')) el.setAttribute('aria-pressed', el.lang === document.documentElement.lang);
-  $('#docs').href = repo + choose('README.en.md','README.ko.md');
-  $('#copy').ariaLabel = choose('Copy command','명령 복사');
-  $('#prev').ariaLabel = choose('Previous','이전 작품');
-  $('#next').ariaLabel = choose('Next','다음 작품');
-  $('#close').ariaLabel = choose('Close','닫기');
+  $('#guide').href = $('#docs').href = 'https://github.com/HYEXE/blender-studio-mcp/blob/main/README.' + choose('en','ko') + '.md';
+  for (const [id,en,kr] of [['copy','Copy command','명령 복사'],['prev','Previous render','이전 렌더'],['next','Next render','다음 렌더'],['minus','Zoom out','축소'],['plus','Zoom in','확대'],['full','Toggle fullscreen','전체 화면 전환']]) {
+    $('#'+id).ariaLabel = choose(en,kr);
+  }
   selectClient(client);
-  show(index);
+  photograph(slide);
+  describe(chapter);
 }
 for (const button of document.querySelectorAll('#language button')) {
   button.onclick = () => {
     language(button.lang === 'ko');
-    history.replaceState(null, '', '?lang=' + button.lang + location.hash);
+    params.set('lang',button.lang);
+    history.replaceState(null,'','?'+params+location.hash);
+    engine?.translate();
   };
 }
 language(ko);
 
-const viewer = $('#viewer');
-const canvas = $('#orbit');
-const modelButtons = Array.from(viewer.querySelectorAll('[data-model]'));
-let engine;
-let requestId = 0;
-function viewerUnavailable() {
-  engine?.suspend();
-  $('#load3d').textContent = choose(
-    '3D could not load. Check WebGL and your connection, or close this window to view the renders.',
-    '3D를 불러오지 못했습니다. WebGL과 연결 상태를 확인하거나 창을 닫아 렌더를 보세요.'
-  );
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const tour = $('#showcase');
+const pin = $('.pin');
+const slots = [$('#avera'),$('#desk')];
+const comparisons = Array.from(document.querySelectorAll('.compare'));
+const clamp = value => Math.min(1,Math.max(0,value));
+for (const section of comparisons) {
+  const input = section.querySelector('input');
+  input.oninput = () => {
+    section.dataset.manual = 'true';
+    section.style.setProperty('--x',input.value+'%');
+  };
 }
-async function openModel(name) {
+const saved = new Map();
+let engine, modulePromise, active, pending = 0, manual = false, lastProgress;
+function getEngine() {
+  modulePromise ??= import('./viewer.bundle.js').then(({createViewer}) => {
+    engine = createViewer(canvas, () => { manual = true; });
+    return engine;
+  });
+  return modulePromise;
+}
+function fallback(slot) {
+  if (!slot || active !== slot) return;
   engine?.suspend();
-  const id = ++requestId;
-  viewer.dataset.current = name;
-  for (const button of modelButtons) button.setAttribute('aria-pressed', button.dataset.model === name);
-  $('#load3d').textContent = choose('Loading 3D model…', '3D 모델을 불러오는 중…');
+  slot.classList.remove('live');
+  viewer.hidden = true;
+  const hint = slot.parentElement.querySelector('.hint');
+  hint.dataset.failed = 'true';
+  hint.textContent = choose('Showing the Cycles render. 3D is unavailable.','3D를 불러오지 못해 Cycles 렌더를 표시합니다.');
+}
+async function activate(slot) {
+  const token = ++pending;
+  if (manual && active && !viewer.hidden) saved.set(active,engine.snapshot());
+  engine?.suspend();
+  active?.classList.remove('live');
+  active = slot;
+  viewer.hidden = true;
+  if (!slot) return;
   try {
-    const {createViewer} = await import('./viewer.bundle.js');
-    if (id !== requestId) return;
-    engine ??= createViewer(canvas);
-    const object = await engine.load(name);
-    if (id !== requestId || !viewer.open) return;
-    engine.display(object);
-    canvas.ariaLabel = name === 'desk' ? choose('Oak desk', '오크 책상') : 'AVERA R3';
-    $('#load3d').textContent = '';
-    canvas.focus({preventScroll:true});
+    const app = await getEngine();
+    if (token !== pending) return;
+    const model = await app.load(slot.id);
+    if (token !== pending) return;
+    slot.append(viewer);
+    viewer.dataset.current = slot.id;
+    canvas.ariaLabel = slot.id === 'avera' ? 'AVERA R3' : choose('Oak desk','오크 책상');
+    const hint = slot.parentElement.querySelector('.hint');
+    delete hint.dataset.failed;
+    hint.textContent = choose(translations.get(hint),hint.dataset.ko);
+    manual = saved.has(slot);
+    lastProgress = undefined;
+    viewer.hidden = false;
+    slot.classList.add('live');
+    app.display(model,saved.get(slot));
+    update();
   } catch (error) {
-    if (id === requestId) viewerUnavailable();
-    console.error(error);
+    if (token === pending) fallback(slot);
+    console.warn(error);
   }
 }
-$('#open3d').onclick = () => {
-  $('#exit3d').ariaLabel = choose('Close', '닫기');
-  $('#plus').ariaLabel = choose('Zoom in', '확대');
-  $('#minus').ariaLabel = choose('Zoom out', '축소');
-  viewer.showModal();
-  openModel(index === 0 ? 'avera' : 'desk');
-};
-for (const button of modelButtons) button.onclick = () => openModel(button.dataset.model);
-$('#exit3d').onclick = () => viewer.close();
-viewer.onclose = () => { ++requestId; engine?.suspend(); };
-viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
-canvas.addEventListener('webglcontextlost', viewerUnavailable);
-canvas.addEventListener('webglcontextrestored', () => {
-  if (viewer.open) openModel(viewer.dataset.current);
-});
-$('#plus').onclick = () => engine.zoom(.8);
-$('#minus').onclick = () => engine.zoom(1.25);
-$('#home3d').onclick = () => engine.reset();
+canvas.addEventListener('webglcontextlost', () => fallback(active));
+canvas.addEventListener('webglcontextrestored', () => { if (active) activate(active); });
+$('#plus').onclick = () => { manual=true; engine.zoom(.8); };
+$('#minus').onclick = () => { manual=true; engine.zoom(1.25); };
+$('#home3d').onclick = canvas.ondblclick = () => { manual=true; engine.reset(); };
+if (!viewer.requestFullscreen || !document.fullscreenEnabled) $('#full').hidden = true;
+$('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : viewer.requestFullscreen();
 
-// A direct link opens the selected model without changing the default gallery.
-const initialModel = new URLSearchParams(location.search).get('model');
-if (initialModel === 'avera' || initialModel === 'desk') {
-  show(initialModel === 'desk' ? 1 : 0);
-  $('#open3d').click();
+// Only the nearest visible exhibit owns the live canvas and tracing worker.
+function update() {
+  if (document.fullscreenElement) return;
+  const h = innerHeight, nav = $('header').offsetHeight;
+  const tourBounds = tour.getBoundingClientRect();
+  const progress = reduced.matches ? 0 : clamp((nav-tourBounds.top)/Math.max(1,tourBounds.height-pin.offsetHeight));
+  const step = Math.round(progress*4);
+  if (chapter !== step) describe(step);
+  $('#progress').style.width = (10+90*progress)+'%';
+  let visible = null, best = .16;
+  for (const slot of slots) {
+    const r = slot.getBoundingClientRect();
+    const fraction = (Math.min(r.bottom,h)-Math.max(nav,r.top))/Math.min(h-nav,r.height);
+    if (fraction > best) { best = fraction; visible = slot; }
+  }
+  if (visible !== active) activate(visible);
+  if (active && !viewer.hidden && !reduced.matches) {
+    const r = active.getBoundingClientRect();
+    const phase = active.id==='avera' ? progress : clamp((h-r.top)/(h*.52+r.height*.5));
+    if (lastProgress !== phase) {
+      if (lastProgress !== undefined && active.id === 'avera') {
+        manual = false;
+        saved.delete(active);
+      }
+      lastProgress=phase;
+      if (!manual) engine.pose(phase);
+    }
+  }
+  for (const section of comparisons) {
+    if (section.dataset.manual || reduced.matches) continue;
+    const r = section.getBoundingClientRect();
+    if (r.top>h || r.bottom<0) continue;
+    const center = (r.top + r.height / 2) / h;
+    const progress = section.classList.contains('fix')
+      ? clamp((.82-center)/.42)
+      : clamp((.92-center)/.83);
+    const x = Math.round(92-84*progress);
+    section.querySelector('input').value=x;
+    section.style.setProperty('--x',x+'%');
+  }
 }
+let queued=false;
+function schedule() {
+  if (queued) return;
+  queued=true;
+  requestAnimationFrame(()=>{queued=false; update();});
+}
+window.addEventListener('scroll',schedule,{passive:true});
+window.addEventListener('resize',schedule);
+document.addEventListener('fullscreenchange',schedule);
+reduced.addEventListener('change',schedule);
+const warm = new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) {
+    warm.unobserve(entry.target);
+    getEngine().then(app=>app.load(entry.target.id)).catch(()=>{});
+  }
+},{rootMargin:'160px'});
+for (const slot of slots) warm.observe(slot);
+const direct = {avera:tour,desk:$('#furniture')};
+if (!location.hash && Object.hasOwn(direct,params.get('model'))) {
+  direct[params.get('model')].scrollIntoView({block:params.get('model')==='desk'?'center':'start'});
+}
+update();

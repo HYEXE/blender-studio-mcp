@@ -28,6 +28,7 @@ jobs:
           viewer/node_modules/.bin/esbuild viewer/trace-worker.js --bundle --format=esm --minify --outfile=site/trace-worker.js
           node viewer/check-models.mjs
           cp docs/{avera,desk,desk-sheet,comparison}.png site/
+          node viewer/check-site.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: site

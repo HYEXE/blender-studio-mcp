@@ -4,7 +4,7 @@ export function idleTracing(canvas, camera, renderGuide) {
   const layer = document.querySelector('#refined');
   const ctx = layer.getContext('2d');
   const button = document.querySelector('#trace');
-  const dialog = document.querySelector('#viewer');
+  const viewer = document.querySelector('#viewer');
   const compact = matchMedia('(pointer:coarse)').matches;
   const limit = compact ? 48 : 96;
   let model, worker, timer, watchdog, held = false, revision = 0, running = false;
@@ -57,7 +57,7 @@ export function idleTracing(canvas, camera, renderGuide) {
       return;
     }
     status(text('Path tracing · Ready','패스 트레이싱 · 대기'));
-    if (dialog.open) {
+    if (!viewer.hidden) {
       const id = revision;
       timer = setTimeout(() => start(id).catch(error => {
         if (revision === id) fallback(error);
@@ -67,7 +67,7 @@ export function idleTracing(canvas, camera, renderGuide) {
   function receive({data}) {
     if (data.error) return fallback(data.error);
     const {id,bitmap,count} = data;
-    if (id !== revision || !dialog.open) return bitmap.close();
+    if (id !== revision || viewer.hidden) return bitmap.close();
     clearTimeout(watchdog);
     running = count < limit;
     if (running) watchdog = setTimeout(() => fallback('Trace timeout'),60000);

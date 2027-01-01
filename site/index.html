@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blender Studio MCP — Render gallery &amp; setup</title>
-<meta name="description" content="Explore real Blender renders and set up a read-only MCP connection for Codex, Claude Code or another client.">
+<title>Blender Studio MCP — Interactive showcase</title>
+<meta name="description" content="Explore a 3D camera and oak desk, compare Cycles materials, and connect Codex or Claude Code to Blender.">
 <meta property="og:image" content="https://hyexe.github.io/blender-studio-mcp/avera.png">
 <link rel="icon" href="cube.svg">
 <link rel="stylesheet" href="style.css">
@@ -12,18 +12,118 @@
 </head>
 <body>
 <header>
-<div class="brand"><img src="cube.svg" width="40" height="40" alt="">Blender Studio MCP</div>
-<nav><a id="docs" href="https://github.com/HYEXE/blender-studio-mcp/blob/main/README.en.md" data-ko="문서 ↗">Documentation ↗</a>
+<nav>
+<a href="#top" class="brand"><img src="cube.svg" width="34" height="34" alt="">Blender Studio MCP</a>
+<a href="#showcase" data-ko="작품">Showcase</a>
+<a id="docs" href="https://github.com/HYEXE/blender-studio-mcp/blob/main/README.en.md" data-ko="문서 ↗">Docs ↗</a>
 <a href="https://github.com/HYEXE/blender-studio-mcp">GitHub ↗</a>
-<div id="language"><button lang="en">EN</button> / <button lang="ko">KO</button></div></nav>
+<div id="language"><button lang="en">EN</button> / <button lang="ko">KO</button></div>
+<a class="navInstall" href="#install" data-ko="설치 ↓">Install ↓</a>
+</nav>
 </header>
-<main>
-<section class="intro">
+<main id="top">
+<section class="hero">
+<img id="heroArt" src="hero.webp" width="2400" height="1600" fetchpriority="high" alt="AVERA R3">
+<div class="lead">
 <h1>Blender<br>Studio MCP<span>.</span></h1>
-<p data-ko="AI 에이전트를 Blender에 연결하세요. 장면을 살펴보고, 편집을 허용하면 3D 모델을 만들고 렌더 결과를 확인할 수 있습니다.">Connect your AI agent to Blender. Inspect a scene in read-only mode, then enable edits to model objects, adjust lighting and review renders.</p>
+<p data-ko="AI 에이전트를 Blender에 연결하세요.">Connect your AI agent to Blender.</p>
+<p data-ko="말로 장면을 살펴보고 3D 모델을 만들고 다듬으세요.">Inspect, build and refine 3D scenes in natural language.</p>
+<div class="actions"><a class="primary" href="#install" data-ko="설치하기 ↘">Get started ↘</a>
+<a href="#showcase" data-ko="3D 둘러보기 ↓">Explore 3D ↓</a></div>
+</div>
+<div class="heroNav"><span id="counter" aria-live="polite">01 / 04　 —　 AVERA R3</span>
+<button id="prev" aria-label="Previous render">←</button><button id="next" aria-label="Next render">→</button></div>
 </section>
-<section id="install">
-<h2 data-ko="설치">Install</h2>
+<div class="stats"><div><b>3</b><span data-ko="도구">Tools</span></div><div><b>72</b><span data-ko="SDK 함수">SDK functions</span></div><div><b>19</b><span data-ko="모듈">Modules</span></div></div>
+<section id="showcase" class="tour">
+<div class="pin split">
+<div class="copy">
+<div class="eyebrow">01 / <span data-ko="인터랙티브 3D">Interactive 3D</span></div>
+<h2 id="chapter">AVERA R3</h2>
+<p id="story" data-ko="Blender Studio MCP RC2에서 맞춤 Python으로 만든 거리계 카메라입니다. SDK로 메시 559개를 검사했습니다.">A rangefinder built with custom Python through Blender Studio MCP RC2. The SDK checked all 559 meshes.</p>
+<div class="tourLine"><span id="progress"></span></div>
+<a class="skip" href="#details" data-ko="디테일 사진으로 이동 ↓">Skip to details ↓</a>
+</div>
+<div class="slot" id="avera"><img class="poster" loading="lazy" src="hero.webp" alt="AVERA R3">
+<div id="viewer" hidden>
+<canvas tabindex="0" id="orbit" aria-label="AVERA R3"></canvas>
+<canvas id="refined" aria-hidden="true"></canvas>
+<button id="trace" aria-pressed="true" hidden></button>
+<div id="tools3d"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="home3d" data-ko="시점 초기화">Reset view</button><button id="full" aria-label="Fullscreen">⛶</button></div>
+</div>
+</div>
+<p class="hint" data-ko="드래그로 회전 · Ctrl/⌘ + 휠 또는 핀치로 확대 · 멈추면 패스 트레이싱">Drag to rotate · Ctrl/⌘ + scroll or pinch to zoom · Pause for path tracing</p>
+</div>
+</section>
+<section id="details" class="paper">
+<div class="sectionHead"><h2 data-ko="렌즈부터 필름 도어까지">From lens to film door</h2><span class="eyebrow">AVERA R3 / Cycles</span></div>
+<div class="photos">
+<figure><img src="lens.webp" loading="lazy" width="1620" height="1080" alt="AVERA Optics"><figcaption data-ko="01　코팅 렌즈와 조리개">01　Coated glass and iris</figcaption></figure>
+<figure><img src="dial.webp" loading="lazy" width="1620" height="1080" alt="Shutter dial"><figcaption data-ko="02　셔터 다이얼과 각인">02　Shutter dial and engravings</figcaption></figure>
+<figure><img src="back.webp" loading="lazy" width="1620" height="1080" alt="Film door"><figcaption data-ko="03　필름 도어와 뷰파인더">03　Film door and finder</figcaption></figure>
+</div>
+</section>
+<section class="split material paper">
+<div class="copy">
+<div class="eyebrow" data-ko="02 / 재질 비교">02 / Material study</div>
+<h2 data-ko="형태에서 질감으로">From clay to chrome</h2>
+<p data-ko="같은 구도에서 재질과 조명을 바꿨습니다. 경계선을 움직여 초점 링의 돌기와 금속 결을 비교해 보세요.">One viewpoint, two lighting and material setups. Slide across the focus ring to compare the cut pattern with the finished metal.</p>
+</div>
+<div class="compare">
+<img src="focus.webp" width="1620" height="1080" alt="Finished focus ring" loading="lazy">
+<img src="clay.webp" width="1620" height="1080" alt="Clay focus ring" loading="lazy">
+<span class="divider"></span>
+<span class="tag" data-ko="클레이">Clay</span><span class="tag" data-ko="완성">Final</span>
+<input type="range" min="0" max="100" value="50" aria-label="Clay / Final">
+</div>
+</section>
+<section class="split lighting">
+<div class="copy">
+<div class="eyebrow" data-ko="웹 뷰어 / 조명 비교">Web viewer / Lighting study</div>
+<h2 data-ko="멈추면 드러나는 빛">Light at rest</h2>
+<p data-ko="같은 시점에서 촬영한 웹 뷰어 화면입니다. 움직일 때의 미리보기와 96샘플을 쌓은 뒤의 렌더를 비교하세요. 렌즈 마운트 아래의 그림자와 금속 반사가 달라집니다.">Two captures from the same viewing angle. Compare the moving preview with the result after 96 samples. Watch the shadows under the lens mount and the reflections on the chrome.</p>
+<a class="inline" href="hero.webp" data-ko="Cycles 원본 구도 보기 ↗">View the Cycles reference ↗</a>
+</div>
+<div class="compare lightingShots"><img src="preview-final.webp" alt="96 samples" loading="lazy"><img src="preview-base.webp" alt="WebGL preview" loading="lazy">
+<span class="divider"></span><span class="tag" data-ko="실시간">Real time</span><span class="tag" data-ko="96샘플">96 samples</span><input type="range" min="0" max="100" value="50" aria-label="Real time / 96 samples">
+</div>
+</section>
+<section id="furniture" class="split furniture">
+<div class="copy">
+<div class="eyebrow" data-ko="03 / 인터랙티브 3D">03 / Interactive 3D</div>
+<h2 data-ko="32개 부품으로 만든 책상">An oak desk in 32 parts</h2>
+<p data-ko="오크 상판과 월넛 다리부터 책과 조명까지, SDK 예제 하나로 구성한 장면입니다. 회전하며 부품이 맞물리는 곳을 살펴보세요.">Oak, walnut, brass and porcelain, assembled in one SDK example. Rotate the desk to see how the pieces fit.</p>
+<a class="inline" href="https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/examples/desk.py" data-ko="제작 코드 보기 ↗">View the Python example ↗</a>
+</div>
+<div class="slot" id="desk"><img class="poster" loading="lazy" src="oak-desk.webp" alt="Oak desk"></div>
+<p class="hint" data-ko="가로로 드래그해 회전 · 두 손가락 또는 + 버튼으로 확대">Drag horizontally to rotate · Pinch or use + to zoom</p>
+</section>
+<section class="paper split repair">
+<div class="copy">
+<div class="eyebrow" data-ko="04 / 배치 보정">04 / Placement repair</div>
+<h2 data-ko="공중에 뜬 구를 바닥으로">Bring the sphere down to earth</h2>
+<p data-ko="블록과 겹치는 구를 찾아 바닥에 놓습니다. 이동 거리를 최대 0.75로 제한하고 두 렌더로 결과를 확인합니다.">Move the floating sphere clear of the block and onto the floor. Limit travel to 0.75 scene units, then compare the two renders.</p>
+<code>repair.place(ball, [block], max_move=0.75, apply=True, compare=True)</code>
+<a class="inline" href="https://github.com/HYEXE/blender-studio-mcp/blob/v1.0.1/examples/placement.py" data-ko="예제 열기 ↗">Open the example ↗</a>
+</div>
+<div class="compare fix"><div class="side after"></div><div class="side before"></div><span class="divider"></span><span class="tag" data-ko="보정 전">Before</span><span class="tag" data-ko="보정 후">After</span><input type="range" min="0" max="100" value="50" aria-label="Before / After"></div>
+</section>
+<section class="tools paper">
+<h2 data-ko="세 가지 도구로 작업하기">Three tools for one scene</h2>
+<div class="steps">
+<div><b>01</b><h3>Search</h3><p data-ko="작업에 필요한 SDK 함수와 사용 예를 찾습니다.">Find SDK functions and examples for the task at hand.</p></div>
+<div><b>02</b><h3>Execute</h3><p data-ko="편집을 허용한 뒤 모델링 명령이나 Python 코드를 실행합니다.">Enable trusted edits to run modeling steps or Python.</p></div>
+<div><b>03</b><h3>Observe</h3><p data-ko="메시와 장면 상태를 확인하고 여러 시점에서 결과를 검토합니다.">Inspect scene data and review the result from several angles.</p></div>
+</div>
+<img src="desk-sheet.png" width="800" height="604" alt="Desk from six angles" loading="lazy">
+</section>
+<section id="install" class="split">
+<div class="copy">
+<div class="eyebrow" data-ko="시작하기">Get started</div>
+<h2 data-ko="Blender Studio MCP 설치">Install Blender Studio MCP</h2>
+<p data-ko="첫 연결은 읽기 전용입니다. 새 세션에서 “장면에 어떤 오브젝트가 있어?”라고 물어보세요.">Start in read-only mode. Open a new session and ask “Which objects are in this scene?”</p>
+</div>
+<div class="setup">
 <div id="clients"><button data-client="codex" aria-pressed="true">Codex</button><button data-client="claude">Claude Code</button><button data-client="json">JSON</button></div>
 <div class="terminal"><code id="cmd">uvx blender-studio-mcp-server@1.0.1 setup --client codex</code>
 <button id="copy" aria-label="Copy command"><svg viewBox="0 0 24 24"><rect x="9" y="8" width="12" height="14" rx="2"/><path d="M6 16H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><output></output></div>
@@ -37,33 +137,11 @@
 <p>터미널에서 위 명령을 실행한 뒤 클라이언트를 재시작하고 “장면에 어떤 오브젝트가 있어?”라고 물어보세요. 아래 명령으로 <b>read_scene: true</b>를 확인할 수 있습니다.</p></div>
 <code>uvx blender-studio-mcp-server@1.0.1 doctor --live</code>
 </details>
-</section>
-<section class="gallery" aria-label="Blender renders">
-<div class="preview"><button id="expand" aria-label="Enlarge"><img id="art" src="avera.png" fetchpriority="high" alt="AVERA R3"><svg viewBox="0 0 24 24"><path d="M14 3h7v7m0-7-8 8M3 14v7h7m-7 0 8-8"/></svg></button>
-<button id="open3d" aria-haspopup="dialog"><img src="cube.svg" width="21" height="21" alt=""><span data-ko="3D로 보기">View in 3D</span></button></div>
-<div class="caption"><div aria-live="polite"><h2 id="title">AVERA R3</h2><div id="description"></div></div>
-<div class="arrows"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div></div>
-<div id="thumbs"></div>
-</section>
-</main>
-<footer><a href="https://github.com/HYEXE/blender-studio-mcp/releases/tag/v1.0.1">v1.0.1</a>
+</div></section></main>
+<footer><a href="https://github.com/HYEXE/blender-studio-mcp">GitHub</a>
+<a id="guide" href="https://github.com/HYEXE/blender-studio-mcp/blob/main/README.en.md" data-ko="문서">Docs</a><a href="https://github.com/HYEXE/blender-studio-mcp/releases/tag/v1.0.1">v1.0.1</a>
 <a href="https://pypi.org/project/blender-studio-mcp-server/">PyPI</a>
 <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.HYEXE%2Fblender-studio-mcp/versions/1.0.1">MCP Registry</a>
-<small data-ko="독립 오픈소스 프로젝트 · GPL-3.0-or-later">Independent open source project · GPL-3.0-or-later</small></footer>
-<dialog aria-labelledby="modalTitle"><button id="close" aria-label="Close">×</button><img id="large" alt=""><div class="caption"><b id="modalTitle"></b><a id="source" target="_blank" rel="noopener"></a></div></dialog>
-<dialog id="viewer" aria-labelledby="viewer-title">
-<div class="viewbar"><h2 id="viewer-title">3D</h2>
-<button data-model="avera">AVERA R3</button><button data-model="desk" data-ko="오크 책상">Oak desk</button>
-<button id="exit3d" aria-label="Close">×</button></div>
-<div class="stage">
-<canvas tabindex="0" id="orbit"></canvas>
-<canvas id="refined" aria-hidden="true"></canvas>
-<button id="trace" aria-pressed="true" hidden></button>
-<div id="load3d" role="status"></div>
-<div id="tools3d"><button id="minus">−</button><button id="plus">+</button><button id="home3d" data-ko="시점 초기화">Reset view</button></div>
-</div>
-<div class="viewhelp"><span data-ko="드래그로 회전 · 휠 또는 두 손가락으로 확대 및 축소">Drag to rotate · Scroll or pinch to zoom</span>
-<a href="viewer-licenses.txt" target="_blank" rel="noopener" data-ko="라이선스">Licenses</a></div>
-</dialog>
-</body>
-</html>
+<a href="viewer-licenses.txt" data-ko="라이선스">Licenses</a>
+<small data-ko="독립 오픈소스 프로젝트 · GPL-3.0-or-later">Independent project · GPL-3.0-or-later</small></footer>
+</body></html>
